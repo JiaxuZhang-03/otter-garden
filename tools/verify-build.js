@@ -13,7 +13,7 @@ const requiredFiles = [
   'css/index.css',
   'js/plugins/local_search.js',
   'img/banner-simple.svg',
-  'img/avatar.svg',
+  'img/avatar.jpg',
   'CNAME'
 ];
 
@@ -28,6 +28,7 @@ for (const marker of [
   'trm-app-frame',
   'trm-banner',
   'banner-simple.svg',
+  '/img/avatar.jpg',
   'trm-main-card',
   'trm-blog-card',
   'search.xml',
@@ -63,7 +64,9 @@ if (cname !== 'otter-garden.cn') {
 
 const searchIndex = fs.readFileSync(path.join(publicDir, 'search.xml'), 'utf8');
 const indexedPosts = (searchIndex.match(/<entry>/g) || []).length;
-if (indexedPosts < 3) {
+const sourcePostsDir = path.join(__dirname, '..', 'source', '_posts');
+const sourcePostFiles = fs.readdirSync(sourcePostsDir).filter(file => file.endsWith('.md'));
+if (indexedPosts !== sourcePostFiles.length) {
   throw new Error('Async local search index has unexpected content.');
 }
 
@@ -79,15 +82,25 @@ const visit = directory => {
 visit(path.join(publicDir, 'posts'));
 const posts = postFiles.map(file => fs.readFileSync(file, 'utf8')).join('\n');
 
+if (postFiles.length !== sourcePostFiles.length) {
+  throw new Error('Generated post count does not match source post count.');
+}
+
 for (const marker of [
   'katex.min.js',
-  'figure class="highlight',
   'trm-post-copyright',
   'CC BY-NC 4.0'
 ]) {
   if (!posts.includes(marker)) {
     throw new Error(`Article output is missing marker: ${marker}`);
   }
+}
+
+const sourcePosts = sourcePostFiles
+  .map(file => fs.readFileSync(path.join(sourcePostsDir, file), 'utf8'))
+  .join('\n');
+if (sourcePosts.includes('```') && !posts.includes('figure class="highlight')) {
+  throw new Error('Article code block highlighting is missing.');
 }
 
 const cardData = home.match(/<ul class="trm-card-data[^>]*>([\s\S]*?)<\/ul>/);
