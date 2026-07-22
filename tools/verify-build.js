@@ -13,7 +13,7 @@ const requiredFiles = [
   'css/index.css',
   'js/plugins/local_search.js',
   'img/banner-simple.svg',
-  'img/avatar.jpg',
+  'img/otter-profile.jpg',
   'CNAME'
 ];
 
@@ -28,7 +28,7 @@ for (const marker of [
   'trm-app-frame',
   'trm-banner',
   'banner-simple.svg',
-  '/img/avatar.jpg',
+  '/img/otter-profile.jpg',
   'trm-main-card',
   'trm-blog-card',
   'search.xml',
