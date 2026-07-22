@@ -10,8 +10,7 @@ author: Jiaxu Zhang
 language: zh-CN
 timezone: Asia/Shanghai
 
-# Change this before publishing.
-url: https://example.com
+url: https://otter-garden.cn
 permalink: posts/:year/:month/:title/
 permalink_defaults: null
 pretty_urls:
@@ -27,7 +26,7 @@ category_dir: categories
 code_dir: downloads/code
 i18n_dir: :lang
 skip_render:
-  - CNAME.example
+  - CNAME
 
 # Writing
 new_post_name: :title.md

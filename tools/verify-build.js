@@ -13,7 +13,8 @@ const requiredFiles = [
   'css/index.css',
   'js/plugins/local_search.js',
   'img/banner-simple.svg',
-  'img/avatar.svg'
+  'img/avatar.svg',
+  'CNAME'
 ];
 
 for (const file of requiredFiles) {
@@ -31,6 +32,7 @@ for (const marker of [
   'trm-blog-card',
   'search.xml',
   'local_search.js',
+  'https://otter-garden.cn/',
   'Quantitative Finance',
   'nav-icons.css',
   'layout-tuning.css',
@@ -48,10 +50,15 @@ for (const marker of [
   }
 }
 
-for (const forbiddenMarker of ['pastel.css', 'hexo-theme-icarus']) {
+for (const forbiddenMarker of ['pastel.css', 'hexo-theme-icarus', 'example.com']) {
   if (home.includes(forbiddenMarker)) {
     throw new Error(`Legacy theme asset is still present: ${forbiddenMarker}`);
   }
+}
+
+const cname = fs.readFileSync(path.join(publicDir, 'CNAME'), 'utf8').trim();
+if (cname !== 'otter-garden.cn') {
+  throw new Error(`Unexpected custom domain: ${cname}`);
 }
 
 const searchIndex = fs.readFileSync(path.join(publicDir, 'search.xml'), 'utf8');
