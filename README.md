@@ -1,0 +1,115 @@
+# 微光笔记
+
+一个使用 **Hexo 8 + hexo-theme-async** 搭建的静态博客。整体保留 Async 2.2.7 的原生视觉与交互，并配置了静态横幅、Markdown、KaTeX、highlight.js、本地搜索、文章字数与阅读时长、目录、版权提示、RSS、可选 Giscus 和自动部署。
+
+## 本地运行
+
+需要 Node.js 20.19 或更高版本，推荐 Node.js 22。
+
+```bash
+npm install
+npm run server
+```
+
+浏览器打开 `http://localhost:4000`。创建文章：
+
+```bash
+npx hexo new "文章标题"
+```
+
+构建并验证：
+
+```bash
+npm run check
+```
+
+## 主要配置
+
+- `_config.yml`：Hexo 站点信息、永久链接、highlight.js 和搜索索引。
+- `_config.async.yml`：Async 的导航、侧栏、横幅、KaTeX、搜索与评论配置。
+- `source/img/banner-simple.svg`：静态横幅插图，没有轮播、视频或弹幕。
+- `source/_posts/`：Markdown 文章。
+
+主题还启用了研究分类下拉菜单、侧栏快捷图标、明暗模式、文章目录、阅读模式、单双栏切换、返回顶部和一年后的文章过期提醒。
+
+上线前请替换以下示例值：
+
+- `_config.yml` 中的 `author` 和 `url`。
+- `_config.async.yml` 中的姓名、域名、邮箱和 GitHub 地址。
+
+## 数学公式与代码
+
+KaTeX 已全局开启：
+
+```markdown
+行内公式：$E=mc^2$
+
+块级公式：
+$$
+P(A\mid B)=\frac{P(B\mid A)P(A)}{P(B)}
+$$
+```
+
+围栏代码块由 Hexo 的 highlight.js 渲染，Async 提供语言标签与复制按钮。
+
+## 本地搜索
+
+项目使用 Async 原生搜索界面和 `hexo-generator-searchdb`。执行构建后会生成 `public/search.xml`，不依赖外部搜索服务。
+
+## 启用 Giscus
+
+1. 为 GitHub 仓库开启 Discussions，并安装 [Giscus GitHub App](https://github.com/apps/giscus)。
+2. 在 [giscus.app/zh-CN](https://giscus.app/zh-CN) 生成仓库和分类 ID。
+3. 修改 `_config.async.yml`：
+
+```yaml
+comment:
+  giscus:
+    enable: true
+    repo: yourname/your-repo
+    repo-id: YOUR_REPO_ID
+    category: Announcements
+    category-id: YOUR_CATEGORY_ID
+    mapping: pathname
+    reactions-enabled: 1
+    emit-metadata: 0
+    lang: zh-CN
+    theme:
+      light: light
+      dark: transparent_dark
+```
+
+## GitHub Pages 自动部署
+
+1. 将代码推送到 GitHub，默认分支使用 `main`。
+2. 在仓库 **Settings → Pages → Build and deployment** 中选择 **GitHub Actions**。
+3. 推送到 `main` 后，`deploy-github-pages.yml` 会执行 `npm ci`、构建并发布 `public/`。
+
+如果站点地址为 `username.github.io/repository`，需要在 `_config.yml` 增加 `root: /repository/`；用户主页仓库或自定义域名保持 `/`。
+
+## Cloudflare Pages 自动部署
+
+在 GitHub 仓库中添加：
+
+- Actions variable：`CLOUDFLARE_PROJECT_NAME`
+- Actions secrets：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`
+
+变量存在时，推送到 `main` 会自动执行 Cloudflare Pages 工作流。也可以让 Cloudflare Pages 直接连接仓库：构建命令填写 `npm run build`，输出目录填写 `public`，Node.js 版本填写 `22`。
+
+## 自定义域名
+
+- GitHub Pages：将 `source/CNAME.example` 改名为 `source/CNAME` 并填写域名。
+- Cloudflare Pages：在 Pages 项目的 **Custom domains** 中添加域名。
+- 最后把 `_config.yml` 的 `url` 改成正式 HTTPS 地址。
+
+## 项目结构
+
+```text
+source/_posts/                 Markdown 文章
+source/about/                  关于页
+source/img/banner-simple.svg   静态横幅
+_config.yml                    Hexo 配置
+_config.async.yml              Async 配置
+.github/workflows/             自动部署
+tools/verify-build.js          构建验证
+```

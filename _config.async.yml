@@ -1,0 +1,189 @@
+# Async 主题配置。未列出的选项沿用主题原生默认值。
+open_graph: true
+
+user:
+  name: Jiaxu Zhang
+  first_name: 花园
+  last_name: 水獭
+  email: jiaxu_zhang@berkeley.edu
+  domain: example.com
+  avatar: /img/avatar.svg
+  describe: 初阶Researcher的研究笔记
+
+favicon:
+  logo: /img/favicon.svg
+  icon16: /img/favicon.svg
+  icon32: /img/favicon.svg
+  apple_touch_icon: /img/favicon.svg
+  visibilitychange: false
+
+top_bars:
+  - title: 主页
+    url: /
+  - title: 文章
+    url: /archives/
+  - title: 研究
+    url: /categories/数据科学/
+    children:
+      - title: 数据科学
+        url: /categories/数据科学/
+      - title: 技术随笔
+        url: /categories/技术随笔/
+      - title: 工程实践
+        url: /categories/工程实践/
+  - title: 关于
+    url: /about/
+
+# 固定单图横幅：无轮播、无视频、无弹幕。
+banner:
+  use_cover: false
+  danmu:
+    enable: false
+    el: .trm-banner
+  default:
+    type: img
+    bgurl: /img/banner-simple.svg
+    banner_text: LabNote
+    position: center
+    fit: cover
+  index:
+    banner_title: 
+    banner_text: NOTES ON CODE, DATA AND THOUGHTS
+    video_url:
+  archive:
+    banner_title: 所有文章
+    banner_text: ARCHIVE
+  about:
+    banner_title: 关于
+    banner_text: ABOUT
+
+sidebar:
+  typed_text_prefix: ''
+  typed_text:
+    - Quantitative Finance
+    - Data Science
+    - Research Notes
+  info:
+    - key: 研究
+      val: Quant · Data
+    - key: 位置
+      val: Hangzhou - China
+  social:
+    - name: GitHub
+      icon: fab fa-github
+      url: https://github.com/JiaxuZhang-03
+    - name: Email
+      icon: far fa-envelope
+      url: mailto:jiaxu_zhang@berkeley.edu
+    - name: Research
+      icon: fas fa-chart-line
+      url: /categories/数据科学/
+    - name: Archive
+      icon: fas fa-archive
+      url: /archives/
+    - name: RSS
+      icon: fas fa-rss
+      url: /atom.xml
+
+about:
+  insert: none
+
+footer:
+  powered:
+    enable: true
+  beian:
+    enable: false
+    icp:
+  copyright_year: 2026
+  live_time:
+    enable: false
+  custom_text:
+
+reward:
+  enable: false
+
+toc:
+  enable: true
+  list_number: true
+  post_title: true
+  max_depth: 3
+  min_depth: 1
+
+archive:
+  type: more
+
+creative_commons:
+  license: by-nc
+  language: deed.zh-hans
+  post: true
+  clipboard: true
+
+# 使用 Async 原生日期封面，避免额外动态或复杂图片。
+cover:
+  type: date
+
+post_pagination:
+  enable: true
+  type: small
+
+lazyload:
+  enable: true
+
+notice_outdate:
+  enable: true
+  style: simple
+  limit_day: 365
+  position: top
+
+comment:
+  giscus:
+    enable: false
+    repo:
+    repo-id:
+    category:
+    category-id:
+    mapping: pathname
+    reactions-enabled: 1
+    emit-metadata: 0
+    lang: zh-CN
+    theme:
+      light: light
+      dark: transparent_dark
+
+theme:
+  switch: true
+  default: style-light
+
+sw: false
+
+wordcount:
+  enable: true
+  count: true
+  time: true
+
+katex:
+  copy_tex: true
+  global: true
+  options: {}
+
+search:
+  enable: true
+  type: local
+
+swup: false
+
+categorie_card:
+  enable: true
+  len: 3
+
+rightside:
+  readmode: true
+  aside: true
+
+highlight:
+  theme: true
+  title: default
+  copy: true
+  lang: true
+  code_word_wrap: false
+  height_limit: false

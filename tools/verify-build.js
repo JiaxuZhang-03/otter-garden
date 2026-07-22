@@ -1,0 +1,91 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const publicDir = path.join(__dirname, '..', 'public');
+const requiredFiles = [
+  'index.html',
+  'about/index.html',
+  'archives/index.html',
+  'search.xml',
+  'atom.xml',
+  'css/index.css',
+  'js/plugins/local_search.js',
+  'img/banner-simple.svg',
+  'img/avatar.svg'
+];
+
+for (const file of requiredFiles) {
+  if (!fs.existsSync(path.join(publicDir, file))) {
+    throw new Error(`Missing generated file: ${file}`);
+  }
+}
+
+const home = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+for (const marker of [
+  'trm-app-frame',
+  'trm-banner',
+  'banner-simple.svg',
+  'trm-main-card',
+  'trm-blog-card',
+  'search.xml',
+  'local_search.js',
+  'Quantitative Finance',
+  'fa-chart-line',
+  'fa-archive',
+  'fa-arrows-alt-h'
+]) {
+  if (!home.includes(marker)) {
+    throw new Error(`Async homepage is missing marker: ${marker}`);
+  }
+}
+
+for (const forbiddenMarker of ['pastel.css', 'hexo-theme-icarus']) {
+  if (home.includes(forbiddenMarker)) {
+    throw new Error(`Legacy theme asset is still present: ${forbiddenMarker}`);
+  }
+}
+
+const searchIndex = fs.readFileSync(path.join(publicDir, 'search.xml'), 'utf8');
+const indexedPosts = (searchIndex.match(/<entry>/g) || []).length;
+if (indexedPosts < 3) {
+  throw new Error('Async local search index has unexpected content.');
+}
+
+const postFiles = [];
+const visit = directory => {
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const target = path.join(directory, entry.name);
+    if (entry.isDirectory()) visit(target);
+    if (entry.isFile() && entry.name === 'index.html') postFiles.push(target);
+  }
+};
+
+visit(path.join(publicDir, 'posts'));
+const posts = postFiles.map(file => fs.readFileSync(file, 'utf8')).join('\n');
+
+for (const marker of [
+  'katex.min.js',
+  'figure class="highlight',
+  'trm-post-copyright',
+  'CC BY-NC 4.0'
+]) {
+  if (!posts.includes(marker)) {
+    throw new Error(`Article output is missing marker: ${marker}`);
+  }
+}
+
+const cardData = home.match(/<ul class="trm-card-data[^>]*>([\s\S]*?)<\/ul>/);
+if (!cardData || (cardData[1].match(/<li>/g) || []).length < 4) {
+  throw new Error('Word count or reading time is missing from article cards.');
+}
+
+const themeScript = fs.readFileSync(path.join(publicDir, 'js/main.js'), 'utf8');
+if (!themeScript.includes('copy-button')) {
+  throw new Error('Async code-copy behavior is missing.');
+}
+
+console.log(
+  `Build verified: Async theme, ${postFiles.length} posts, local search, KaTeX, highlight.js and RSS.`
+);

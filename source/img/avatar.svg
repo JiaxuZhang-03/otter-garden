@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">微光笔记头像</title>
+  <desc id="desc">淡紫色天空中的一轮月亮与山丘</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8eaeb"/>
+      <stop offset="1" stop-color="#f3f3f1"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a8afb2"/>
+      <stop offset="1" stop-color="#687278"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="128" fill="url(#sky)"/>
+  <circle cx="164" cy="78" r="38" fill="#fffdf8" opacity=".92"/>
+  <circle cx="56" cy="64" r="3" fill="#8e989e"/>
+  <circle cx="88" cy="40" r="2.2" fill="#8e989e" opacity=".75"/>
+  <circle cx="207" cy="126" r="2.5" fill="#8e989e" opacity=".7"/>
+  <path d="M-12 226L72 125l50 56 27-31 119 106H-12z" fill="#cbd0d2"/>
+  <path d="M-5 252L83 163l35 35 33-48 117 106H-5z" fill="url(#hill)"/>
+  <path d="M42 240c21-18 44-26 70-25 30 1 56 13 85 39H42z" fill="#596368" opacity=".35"/>
+</svg>

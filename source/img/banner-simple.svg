@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 820" role="img" aria-labelledby="title desc">
+  <title id="title">安静的山与天空</title>
+  <desc id="desc">一幅由浅蓝天空、太阳和远山构成的简洁静态插画</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9eb8c8"/>
+      <stop offset="1" stop-color="#d9e1e2"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#708d8b"/>
+      <stop offset="1" stop-color="#4f6b6b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="820" fill="url(#sky)"/>
+  <circle cx="1485" cy="205" r="105" fill="#f4eee0" opacity=".9"/>
+  <path d="M0 650L330 405l238 175 245-235 315 275 268-188 524 258v130H0z" fill="#90a8a4" opacity=".8"/>
+  <path d="M0 725L455 520l285 165 315-220 358 225 239-126 268 142v114H0z" fill="url(#hill)"/>
+</svg>

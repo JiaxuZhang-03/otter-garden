@@ -1,0 +1,82 @@
+# Site
+title: 水獭花园
+subtitle: 用清晰的思考界定模糊的边界
+description: 初阶Researcher的研究笔记
+keywords:
+  - 量化金融研究
+  - 数据科学
+  - 随笔
+author: Jiaxu Zhang
+language: zh-CN
+timezone: Asia/Shanghai
+
+# Change this before publishing.
+url: https://example.com
+permalink: posts/:year/:month/:title/
+permalink_defaults: null
+pretty_urls:
+  trailing_index: false
+  trailing_html: false
+
+# Directory
+source_dir: source
+public_dir: public
+tag_dir: tags
+archive_dir: archives
+category_dir: categories
+code_dir: downloads/code
+i18n_dir: :lang
+skip_render:
+  - CNAME.example
+
+# Writing
+new_post_name: :title.md
+default_layout: post
+titlecase: false
+external_link:
+  enable: true
+  field: site
+  exclude: ''
+filename_case: 0
+render_drafts: false
+post_asset_folder: true
+relative_link: false
+future: true
+highlight:
+  enable: true
+  line_number: true
+  auto_detect: false
+  tab_replace: ''
+  wrap: true
+  hljs: true
+prismjs:
+  enable: false
+
+# Home / pagination
+index_generator:
+  path: ''
+  per_page: 8
+  order_by: -date
+per_page: 8
+pagination_dir: page
+
+# Metadata
+default_category: 随笔
+category_map: null
+tag_map: null
+date_format: YYYY-MM-DD
+time_format: HH:mm:ss
+updated_option: mtime
+
+# Theme
+theme: async
+
+# Local search index used by Async.
+search:
+  path: search.xml
+  field: post
+  content: true
+  format: html
+
+# Deployment is handled by GitHub Actions.
+deploy: null

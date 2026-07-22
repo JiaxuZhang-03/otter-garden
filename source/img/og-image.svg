@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#eceeed"/>
+      <stop offset=".55" stop-color="#f5f5f3"/>
+      <stop offset="1" stop-color="#e5e8e9"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="965" cy="150" r="104" fill="#fff" opacity=".72"/>
+  <path d="M0 510L265 290l163 145 134-118 322 257 181-147 135 107v96H0z" fill="#aeb4b7" opacity=".58"/>
+  <text x="100" y="205" fill="#434a4e" font-size="72" font-family="sans-serif" font-weight="700" letter-spacing="8">微光笔记</text>
+  <text x="104" y="275" fill="#72787b" font-size="28" font-family="sans-serif" letter-spacing="3">技术 · 数据 · 生活</text>
+</svg>
