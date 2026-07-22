@@ -12,6 +12,7 @@ const requiredFiles = [
   'atom.xml',
   'css/index.css',
   'js/plugins/local_search.js',
+  'js/retire-service-worker.js',
   'img/banner-simple.svg',
   'img/otter-profile.jpg',
   'CNAME'
@@ -38,6 +39,7 @@ for (const marker of [
   'Quantitative Finance',
   'nav-icons.css',
   'layout-tuning.css',
+  'retire-service-worker.js',
   'trm-menu-icon',
   'fa-home',
   'fa-file-alt',
@@ -132,6 +134,13 @@ if (!cardData || (cardData[1].match(/<li>/g) || []).length < 4) {
 const themeScript = fs.readFileSync(path.join(publicDir, 'js/main.js'), 'utf8');
 if (!themeScript.includes('copy-button')) {
   throw new Error('Async code-copy behavior is missing.');
+}
+
+const serviceWorker = fs.readFileSync(path.join(publicDir, 'sw.js'), 'utf8');
+for (const marker of ['OTTER_GARDEN_SW_RETIRED', 'registration.unregister()', 'caches.keys()']) {
+  if (!serviceWorker.includes(marker)) {
+    throw new Error(`Service Worker retirement script is missing marker: ${marker}`);
+  }
 }
 
 console.log(

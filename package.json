@@ -5,7 +5,7 @@
   "description": "A Hexo 8 blog powered by hexo-theme-async.",
   "scripts": {
     "clean": "hexo clean",
-    "build": "hexo generate",
+    "build": "hexo generate && node tools/retire-service-worker.js",
     "check": "npm run clean && npm run build && node tools/verify-build.js",
     "server": "hexo server",
     "preview": "hexo server --draft --open"

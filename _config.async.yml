@@ -46,6 +46,9 @@ cdn:
   css:
     - /css/nav-icons.css
     - /css/layout-tuning.css
+  js:
+    defer:
+      - /js/retire-service-worker.js
 
 layout:
   path: layout
