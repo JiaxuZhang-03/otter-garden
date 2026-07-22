@@ -24,6 +24,7 @@ for (const file of requiredFiles) {
 }
 
 const home = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+const about = fs.readFileSync(path.join(publicDir, 'about', 'index.html'), 'utf8');
 for (const marker of [
   'trm-app-frame',
   'trm-banner',
@@ -48,6 +49,26 @@ for (const marker of [
 ]) {
   if (!home.includes(marker)) {
     throw new Error(`Async homepage is missing marker: ${marker}`);
+  }
+}
+
+for (const marker of [
+  'trm-title-with-divider',
+  'trm-card trm-contrast',
+  'Jiaxu Zhang',
+  'Hexo 8 · Async · GitHub Pages',
+  '2026 年 7 月 22 日',
+  'otter-garden.cn',
+  'jiaxu_zhang@berkeley.edu'
+]) {
+  if (!about.includes(marker)) {
+    throw new Error(`Async about page is missing marker: ${marker}`);
+  }
+}
+
+for (const staleMarker of ['github.com/yourname', '上线前，请']) {
+  if (about.includes(staleMarker)) {
+    throw new Error(`Stale placeholder remains on about page: ${staleMarker}`);
   }
 }
 

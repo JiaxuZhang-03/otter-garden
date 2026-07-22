@@ -104,6 +104,21 @@ sidebar:
 
 about:
   insert: none
+  title: 在代码、数据与文字之间，留下一座可以长期生长的花园。
+  introduction: |
+    <p>你好，我是 <strong>Jiaxu Zhang</strong>，一名关注量化金融与数据科学的初阶 Researcher。</p>
+    <p>这里记录研究中的问题、方法与反思，也保存那些值得反复推敲的技术细节。我希望内容保持清晰、克制，并尽可能经得起时间检验。</p>
+  blog: |
+    <ul class="trm-list">
+      <li>站点：水獭花园</li>
+      <li>主题：量化金融 · 数据科学 · 工程实践</li>
+      <li>技术：Hexo 8 · Async · GitHub Pages</li>
+      <li>上线：2026 年 7 月 22 日</li>
+      <li>域名：<a href="https://otter-garden.cn">otter-garden.cn</a></li>
+    </ul>
+  privacy: |
+    <p>本站不主动收集访客的个人信息，也不使用行为追踪脚本。</p>
+    <p>如果你想交流某篇文章或研究问题，可以通过 <a href="https://github.com/JiaxuZhang-03" target="_blank" rel="noopener">GitHub</a> 或 <a href="mailto:jiaxu_zhang@berkeley.edu">Email</a> 联系我。</p>
 
 footer:
   powered:
