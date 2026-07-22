@@ -1,0 +1,28 @@
+<!-- menu -->
+<div class="trm-menu">
+    <nav aria-label="主导航">
+        <ul>
+            <% theme.top_bars.forEach(element => { %>
+            <li class="menu-item-has-children <%= url_for(element.url) + 'index.html' === url_for(path) ? 'current-menu-item' : '' %>">
+                <a <%- element.noswup ? "data-no-swup" : "" %> href="<%- url_for(element.url) %>" target="<%- element.target %>">
+                    <% if (element.icon) { %><%- icon(element.icon, 'trm-menu-icon') %><% } %>
+                    <span><%- __(element.title) %></span>
+                </a>
+                <% if (element.children) { %>
+                <ul>
+                    <% element.children.forEach(item => { %>
+                    <li>
+                        <a <%- item.noswup ? "data-no-swup" : "" %> href="<%- url_for(item.url) %>" target="<%- item.target %>">
+                            <% if (item.icon) { %><%- icon(item.icon, 'trm-menu-icon') %><% } %>
+                            <span><%- __(item.title) %></span>
+                        </a>
+                    </li>
+                    <% }) %>
+                </ul>
+                <% } %>
+            </li>
+            <% }) %>
+        </ul>
+    </nav>
+</div>
+<!-- menu end -->

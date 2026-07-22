@@ -1,0 +1,20 @@
+/* Wider reading area with a slimmer sidebar on desktop screens. */
+@media (min-width: 1201px) {
+  .trm-top-bar > .container,
+  .trm-banner .container,
+  .trm-content-start > .container {
+    max-width: 1380px;
+  }
+
+  body:not(.trm-single-column):not(.trm-read-mode) .trm-page-sidebar,
+  body:not(.trm-single-column):not(.trm-read-mode) .trm-banner .col-lg-4 {
+    flex: 0 0 24%;
+    max-width: 24%;
+  }
+
+  body:not(.trm-single-column):not(.trm-read-mode) .trm-page-content,
+  body:not(.trm-single-column):not(.trm-read-mode) .trm-banner .col-lg-8 {
+    flex: 0 0 76%;
+    max-width: 76%;
+  }
+}

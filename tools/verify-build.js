@@ -32,6 +32,13 @@ for (const marker of [
   'search.xml',
   'local_search.js',
   'Quantitative Finance',
+  'nav-icons.css',
+  'layout-tuning.css',
+  'trm-menu-icon',
+  'fa-home',
+  'fa-file-alt',
+  'fa-flask',
+  'fa-user',
   'fa-chart-line',
   'fa-archive',
   'fa-arrows-alt-h'

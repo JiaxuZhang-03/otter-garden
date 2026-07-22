@@ -19,20 +19,37 @@ favicon:
 
 top_bars:
   - title: 主页
+    icon: fas fa-home
     url: /
   - title: 文章
+    icon: far fa-file-alt
     url: /archives/
   - title: 研究
+    icon: fas fa-flask
     url: /categories/数据科学/
     children:
       - title: 数据科学
+        icon: fas fa-database
         url: /categories/数据科学/
       - title: 技术随笔
+        icon: fas fa-code
         url: /categories/技术随笔/
       - title: 工程实践
+        icon: fas fa-tools
         url: /categories/工程实践/
   - title: 关于
+    icon: far fa-user
     url: /about/
+
+# 本地样式独立于 node_modules，更新或重装主题后仍会保留。
+cdn:
+  css:
+    - /css/nav-icons.css
+    - /css/layout-tuning.css
+
+layout:
+  path: layout
+  header_menu: async/_widget/header-menu
 
 # 固定单图横幅：无轮播、无视频、无弹幕。
 banner:

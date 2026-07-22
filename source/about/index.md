@@ -5,10 +5,10 @@ layout: about
 comments: false
 ---
 
-你好，这里是**微光笔记**。
+你好，这里是**水獭花园**。
 
-我在这里记录技术、数据与生活：既关注一个系统如何可靠运行，也在意复杂概念怎样被解释得更清楚。文章使用 Markdown 写作，数学公式由 KaTeX 呈现，代码由 highlight.js 高亮。
+我希望在这里用文字记录的方式，收获一些数字世界之外的思考。
 
-如果这些文字恰好给你带来一点启发，欢迎通过 [GitHub](https://github.com/yourname) 或邮件联系我。
+如果这些文字恰好给你带来启发，欢迎通过 [GitHub](https://github.com/yourname) 或邮件联系我。
 
 > 上线前，请在 `_config.yml` 与 `_config.async.yml` 中替换站点地址、作者、GitHub 和邮箱信息。

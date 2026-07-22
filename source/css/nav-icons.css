@@ -1,0 +1,33 @@
+/* Local navigation enhancement; kept outside the installed Async theme. */
+.trm-menu .trm-menu-icon {
+  display: inline-block;
+  width: 1.2em;
+  margin-right: 7px;
+  color: var(--primary, #afb42b);
+  font-size: 13px;
+  text-align: center;
+  letter-spacing: 0;
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.trm-menu a:hover .trm-menu-icon {
+  transform: translateY(-1px);
+}
+
+.trm-menu nav ul li ul .trm-menu-icon {
+  width: 1.35em;
+  margin-right: 9px;
+  color: var(--theme-color, #00283a);
+  opacity: 0.62;
+}
+
+.trm-menu nav ul li ul a:hover .trm-menu-icon {
+  color: var(--primary, #afb42b);
+  opacity: 1;
+}
+
+@media (max-width: 1200px) {
+  .trm-menu .trm-menu-icon {
+    width: 1.4em;
+  }
+}
