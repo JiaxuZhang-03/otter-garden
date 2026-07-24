@@ -80,6 +80,12 @@ for (const forbiddenMarker of ['pastel.css', 'hexo-theme-icarus', 'example.com']
   }
 }
 
+const firstPostCard = home.indexOf('trm-blog-card');
+const firstCategoryCard = home.indexOf('trm-blog-categories');
+if (firstPostCard === -1 || firstCategoryCard === -1 || firstPostCard > firstCategoryCard) {
+  throw new Error('Homepage must show recent posts before category cards.');
+}
+
 const cname = fs.readFileSync(path.join(publicDir, 'CNAME'), 'utf8').trim();
 if (cname !== 'otter-garden.cn') {
   throw new Error(`Unexpected custom domain: ${cname}`);

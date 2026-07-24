@@ -53,6 +53,7 @@ cdn:
 layout:
   path: layout
   header_menu: async/_widget/header-menu
+  page_index: async/_partial/page/index
 
 # 固定单图横幅：无轮播、无视频、无弹幕。
 banner:
