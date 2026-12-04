@@ -6,40 +6,9 @@ html.mobile-game {
   --ch: min(740px, calc((100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)) * 2));
 }
 html.mobile-game #frame {
-  padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
 }
-html.mobile-game #frame > main { padding-bottom: 12px; }
-html.mobile-game .intro { padding-top: 54px; }
-html.mobile-game .tagline { font-size: 15px; }
-html.mobile-game #homeView .stage {
-  flex: 0 0 auto;
-  height: clamp(210px, 35dvh, 340px);
-  min-height: 0;
-  max-height: none;
-}
-html.mobile-game .pack-wrap,
-html.mobile-game .stage.has-pile .pack-wrap {
-  width: min(42vw, 190px, 22dvh);
-  height: auto;
-  aspect-ratio: 104 / 150;
-}
-html.mobile-game .stage.has-pile .pack-wrap { width: min(38vw, 170px, 19dvh); }
-html.mobile-game .pack-fallback {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 8px 8px #3a2a1a33);
-}
-html.mobile-game #sharedDock {
-  position: relative;
-  inset: auto;
-  flex: none;
-  max-width: none;
-  padding: 6px 0 calc(8px + env(safe-area-inset-bottom));
-}
-html.mobile-game #sharedDock .home-foot { padding: 6px 0 0; }
 html.mobile-game #sharedDock .entry { min-height: 48px; font-size: 13px; }
-html.mobile-game .arc-go-binder,
 html.mobile-game .primary,
 html.mobile-game .claim,
 html.mobile-game .lang-item { min-height: 44px; }
@@ -60,11 +29,4 @@ html.mobile-game #modPanel {
   right: max(12px, env(safe-area-inset-right));
   width: min(400px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
   max-height: calc(100dvh - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-}
-@media (orientation: landscape) and (max-height: 500px) {
-  html.mobile-game { --ch: min(640px, calc((100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)) * 2)); }
-  html.mobile-game .intro { padding-top: 12px; }
-  html.mobile-game #homeView .stage { height: 180px; }
-  html.mobile-game .pack-wrap,
-  html.mobile-game .stage.has-pile .pack-wrap { width: 96px; }
 }

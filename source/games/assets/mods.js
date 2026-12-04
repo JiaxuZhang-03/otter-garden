@@ -75,7 +75,6 @@ window.__bcardsModsReady = window.__bcardsReady.then(function(){
         '</div>' +
         '<div class="mod-market-line">市场：货架 ' + offerNames.join('、') + '（已领 ' + ((m.claimed||[]).length) + '/6）</div>' +
         '<div class="mod-force-line">下一抽：' + (f ? (f.famous ? '必出历史名人' : '必出 ' + TIER_NAMES[f.tier]) + '（只对下一张卡生效）' : '正常概率') + '</div>';
-      updateArcStrip();
     }catch(e){ /* status is best-effort */ }
   }
   var MENU_KEY = 'bcards-mod-menu-open';
@@ -163,7 +162,7 @@ window.__bcardsModsReady = window.__bcardsReady.then(function(){
   function buildMultiOpen(){
     var button=document.createElement('button');
     button.id='modMultiOpenBtn';button.type='button';button.className='claim multi-open';
-    $('stage').insertAdjacentElement('afterend',button);
+    $('stage').appendChild(button);
     button.addEventListener('click',()=>openMultiConfig(B.save.currentPack));
     var skip=document.createElement('button');
     skip.id='multiSkip';skip.type='button';skip.textContent='跳过 · 查看结果';skip.className='claim';skip.hidden=true;
@@ -259,27 +258,6 @@ window.__bcardsModsReady = window.__bcardsReady.then(function(){
     if(!r.duplicate){ if(panelEl) panelEl.hidden = true; B.show('home'); B.renderPerson(p, 'home', true); }
     return r;
   }
-  /* ---- Direction C: home info strip (level / binder / packs + binder CTA) ---- */
-  function updateArcStrip(){
-    try{
-      var s = B.save;
-      var lv = document.getElementById('arcLv');
-      if(lv) lv.textContent = s.level.lv;
-      var keys = document.getElementById('arcKeys');
-      if(keys) keys.textContent = s.keys.length;
-      var packsEl = document.getElementById('arcPacks');
-      if(packsEl){
-        var n = 0;
-        Object.keys(s.packs||{}).forEach(function(k){ n += s.packs[k]; });
-        packsEl.textContent = n;
-      }
-      var fbName = document.querySelector('#arcPackFallback div');
-      if(fbName){
-        var k = s.currentPack || 'base:1';
-        fbName.textContent = packName(k);
-      }
-    }catch(e){ /* strip is best-effort */ }
-  }
   function build(){
     buildMultiOpen();
     var btn = document.createElement('button');
@@ -365,88 +343,6 @@ window.__bcardsModsReady = window.__bcardsReady.then(function(){
     var kinds = Object.keys(B.PACK_KINDS).sort();
     packOptions($('modAddKind'), kinds);
     refreshOwned(); refreshStatus();
-    /* ---- Direction C step 2: seal, pack fallback, home info strip ---- */
-    var intro = document.querySelector('.intro');
-    if(intro && !intro.querySelector('.arc-seal')){
-      var h1 = intro.querySelector('h1');
-      if(h1) h1.insertAdjacentHTML('afterend', '<span class="arc-seal">人类档案馆</span>');
-    }
-    var packWrap = document.getElementById('packWrap');
-    if(packWrap && !document.getElementById('arcPackFallback') && !packWrap.querySelector('.pack-fallback')){
-      var fb = document.createElement('div');
-      fb.className = 'arc-pack-fallback'; fb.id = 'arcPackFallback';
-      fb.innerHTML = '<div>基础包</div><small>调档袋 · 若卡包未画出，点开包仍可抽卡</small>';
-      /* Run 5b Group A A3: fallback starts hidden (no paper底 shown before the pack draws). */
-      fb.style.display = 'none';
-      packWrap.insertBefore(fb, packWrap.firstChild);
-      /* Run 5b Group A A3: sample #pack3d once per frame. The game's own rAF (drawPack3d)
-         is queued before ours, so our callback runs after it draws and before compositing:
-         drawImage reads the frame just drawn. Non-paper pixels >2% => drawn: hide forever,
-         stop sampling. 4s timeout => show fallback, stop sampling. One decision only.
-         Any error degrades safely to the 4s timeout rule; never blocks pack opening. */
-      try{
-        var fbDone = false, fbT0 = performance.now();
-        var fbSample = document.createElement('canvas');
-        fbSample.width = 64; fbSample.height = 64;
-        var fbCtx = fbSample.getContext('2d', {willReadFrequently:true});
-        function fbShow(){
-          if(fbDone) return;
-          fbDone = true; fb.style.display = '';
-        }
-        function fbFrame(){
-          if(fbDone) return;
-          var drawn = false;
-          try{
-            var cv = document.getElementById('pack3d');
-            if(cv && cv.width && cv.height && fbCtx){
-              fbCtx.fillStyle = '#fbf7ee'; /* paper底: canvas transparent areas read as paper */
-              fbCtx.fillRect(0,0,64,64);
-              fbCtx.drawImage(cv,0,0,64,64);
-              var d = fbCtx.getImageData(0,0,64,64).data, odd = 0;
-              for(var i=0;i<d.length;i+=4){
-                if(Math.abs(d[i]-251)>12||Math.abs(d[i+1]-247)>12||Math.abs(d[i+2]-238)>12) odd++;
-              }
-              drawn = odd/(64*64) > 0.02;
-            }
-          }catch(e){ drawn = false; } /* sampling error: fall through to the 4s timeout rule */
-          if(drawn){ fbDone = true; fb.style.display = 'none'; return; } /* drawn: hidden forever, stop */
-          if(performance.now() - fbT0 >= 4000){ fbShow(); return; } /* 4s timeout: show, stop */
-          requestAnimationFrame(fbFrame);
-        }
-        requestAnimationFrame(fbFrame);
-      }catch(e){
-        /* Run 5b Group A A3: sampling setup failed -> safe degrade, show fallback by the 4s rule. */
-        setTimeout(function(){ try{ fb.style.display = ''; }catch(e2){} }, 4000);
-      }
-    }
-    var stage = document.getElementById('stage');
-    if(stage && !document.getElementById('arcHomeStrip')){
-      var strip = document.createElement('div');
-      strip.className = 'arc-home-strip'; strip.id = 'arcHomeStrip';
-      strip.innerHTML = '<div class="arc-stat"><span>等级</span><b id="arcLv">1</b></div>' +
-        '<div class="arc-stat"><span>图鉴</span><b id="arcKeys">0</b></div>' +
-        '<div class="arc-stat"><span>背包</span><b id="arcPacks">10</b></div>' +
-        '<button type="button" class="arc-go-binder" id="arcGoBinder">去图鉴看看</button>';
-      stage.insertAdjacentElement('afterend', strip);
-      var goBinder = document.getElementById('arcGoBinder');
-      /* Run 5b C8b: the dock's showBinder() renders the grid, but B.show('binder')
-         alone does not — without this the strip button opened an empty binder
-         (cards drawn by tearing never appeared until the dock was used). */
-      if(goBinder) goBinder.addEventListener('click', function(){ try{ B.show('binder'); }catch(e){ err(e); } try{ B.renderBinder(); }catch(e){} });
-    }
-    /* ---- Direction C: level-up dialog copy (observer only, no logic) ---- */
-    var ldBody = document.getElementById('levelDialogBody');
-    if(ldBody && typeof MutationObserver !== 'undefined'){
-      var ldObs = new MutationObserver(function(){
-        try{
-          var ok = document.getElementById('levelDialogOk');
-          if(ok && ok.textContent !== '知道了') ok.textContent = '知道了';
-          var t = ldBody.querySelector('.lu-title');
-          if(t && t.textContent !== '已归档') t.textContent = '已归档';
-        }catch(e){}
-      });
-      ldObs.observe(ldBody, {childList:true, subtree:true});
-    }
     btn.addEventListener('click', function(){
       if(!panel.hidden){ panel.hidden = true; refreshStatus(); setMenu(true); return; }
       if(!menuOpen()) refreshStatus();
@@ -605,10 +501,7 @@ window.__bcardsModsReady = window.__bcardsReady.then(function(){
     $('modResetBtn').addEventListener('click', function(){
       if(window.confirm('清空后图鉴、等级、卡包全部丢失，且无法恢复。确定清空本地修改版的存档吗？（只清当前域名下的存档）')) B.resetSave();
     });
-    /* home info strip: sync every second so original-side changes
-       (draws, level-ups via the game UI) are reflected without hooks */
-    updateArcStrip();
-    setInterval(updateArcStrip, 1000);
+
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
   else build();
