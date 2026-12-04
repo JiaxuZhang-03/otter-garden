@@ -105,7 +105,9 @@ Noto Sans CJK font subset — Copyright 2010-2012, Google Corporation.
  OTHER DEALINGS IN THE FONT SOFTWARE.
 
 -->
-<link rel="stylesheet" href="/games/assets/styles.css">
+<link rel="stylesheet" href="/games/assets/styles.css?v=20261204-fast1">
+<link rel="stylesheet" href="/games/assets/mods.css?v=20261204-fast1">
+<link rel="stylesheet" href="/games/assets/overrides.css?v=20261204-fast1">
 
 
 <style>
@@ -114,12 +116,16 @@ Noto Sans CJK font subset — Copyright 2010-2012, Google Corporation.
 #game-loading p { margin:0; }
 #game-loading a { color:inherit; text-underline-offset:4px; }
 </style>
+<script defer src="/games/assets/game.js?v=20261204-fast1"></script>
+<script defer src="/games/assets/mods.js?v=20261204-fast1"></script>
+<script defer src="/games/assets/boot.js?v=20261204-fast1"></script>
 </head>
 <body>
 <div id="game-loading" role="status" aria-live="polite">
   <strong>1000亿分之一</strong>
   <p id="game-loading-message">正在加载游戏，首次打开请稍候…</p>
-  <a href="/">返回水獭花园</a>
+  <a href="" id="game-loading-retry" hidden>重新加载</a>
+<a href="/">返回水獭花园</a>
   <noscript>请启用 JavaScript 后刷新页面。</noscript>
 </div>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -244,26 +250,20 @@ Noto Sans CJK font subset — Copyright 2010-2012, Google Corporation.
   </div>
   <button type="button" class="claim author-note-close" id="authorNoteClose" autofocus>关闭</button>
 </dialog>
-<script src="/games/assets/game.js"></script>
+
 <!-- ===== MOD v2 panel: see src/mod.css + src/mod.js (injected) ===== -->
-<link rel="stylesheet" href="/games/assets/mods.css">
-<script src="/games/assets/mods.js"></script>
+
+
 <!-- ===== end MOD v2 panel ===== -->
 
 <!-- ===== MOD v2 override: see src/override.css (Direction C, injected) ===== -->
-<link rel="stylesheet" href="/games/assets/overrides.css">
+
 <!-- ===== end MOD v2 override ===== -->
 
 <!-- ===== Cloudflare Web Analytics beacon (injected) ===== -->
 
 <!-- ===== end Web Analytics beacon ===== -->
 
-<script>
-if (window.__bcards) {
-  document.getElementById('game-loading').remove();
-} else {
-  document.getElementById('game-loading-message').textContent = '游戏资源加载失败，请刷新页面重试。';
-}
-</script>
+
 </body>
 </html>

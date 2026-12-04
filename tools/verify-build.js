@@ -30,9 +30,12 @@ const home = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
 const about = fs.readFileSync(path.join(publicDir, 'about', 'index.html'), 'utf8');
 const gameFiles = [
   'games/index.html', 'games/100b/index.html',
-  'games/assets/game.js', 'games/assets/mods.js',
+  'games/assets/game.js', 'games/assets/mods.js', 'games/assets/boot.js',
+  'games/assets/fonts.css',
   'games/assets/styles.css', 'games/assets/mods.css', 'games/assets/overrides.css',
-  'games/assets/fonts/archive-400.woff', 'games/assets/fonts/archive-750.woff'
+  'games/assets/fonts/archive-400.woff', 'games/assets/fonts/archive-750.woff',
+  ...['en', 'ja', 'ko', 'es', 'pt', 'fr', 'de', 'it', 'ru', 'ar', 'hi', 'id', 'tr', 'vi', 'th']
+    .map(code => `games/assets/languages/${code}.js`)
 ];
 for (const file of gameFiles) {
   const source = fs.readFileSync(path.join(__dirname, '..', 'source', file));
@@ -52,10 +55,14 @@ if (gamesEntry !== previousEntry || !gamesEntry.includes('id="pouch"') || /http-
 if (Buffer.byteLength(gamesEntry) > 32768 || gamesEntry.includes('data:font/woff;base64,')) {
   throw new Error('The mobile game entry must stay small and load fonts separately.');
 }
-for (const match of gamesEntry.matchAll(/(?:src|href)="(\/games\/assets\/[^"#?]+)"/g)) {
+for (const match of gamesEntry.matchAll(/(?:src|href)="(\/games\/assets\/[^"#?]+)(?:\?[^"#]*)?"/g)) {
   if (!fs.existsSync(path.join(publicDir, match[1]))) {
     throw new Error(`Missing game asset: ${match[1]}`);
   }
+}
+const gameScript = fs.readFileSync(path.join(publicDir, 'games/assets/game.js'));
+if (gameScript.length > 3000000 || gamesEntry.includes('href="/games/assets/fonts.css')) {
+  throw new Error('Initial game load must not include all language packs or block on custom fonts.');
 }
 
 for (const marker of [

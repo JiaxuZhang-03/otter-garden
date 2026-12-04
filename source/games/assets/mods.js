@@ -5,7 +5,7 @@
    Nothing here re-implements drawing, scoring or market logic.
    Chiang Kai-shek verified: id 88202537867, age 480 months (40y),
    UR, score 162, attributes [85,126,46,169,65,77]. */
-(function(){
+window.__bcardsModsReady = window.__bcardsReady.then(function(){
   var B = window.__bcards;
   if(!B){ return; }
   var TIER_NAMES = ['N','R','SR','SSR','UR'];
@@ -982,5 +982,4 @@
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
   else build();
-})();
-
+});
