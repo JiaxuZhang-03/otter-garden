@@ -195,6 +195,11 @@ body{font-size:14px;line-height:1.6}
 }
 .offer.taken .claim{background:var(--arc-paper-2);color:var(--arc-ink-2);box-shadow:none}
 .market-bar .market-timer{font-size:14px;letter-spacing:.02em;color:var(--arc-ink-2)}
+.market-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;padding-right:54px;min-height:44px}
+.market .market-heading h2{flex:1;min-width:0;margin:0}
+#marketClaimAll{width:auto;min-height:44px;flex:none;padding:0 16px;background:var(--arc-ink);color:var(--arc-paper)}
+#marketClaimAll:disabled{background:var(--arc-paper-2);color:var(--arc-ink-2);cursor:default}
+#marketClaimStatus{min-height:20px;margin:0 0 12px;font-size:13px;color:var(--arc-ink-2);line-height:1.5}
 /* red count badge: moved inside the tile's top-right corner, never on button edges */
 .entry-badge{top:2px;right:2px}
 

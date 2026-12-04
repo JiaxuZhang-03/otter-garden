@@ -9,7 +9,7 @@ Promise.all([window.__bcardsReady, window.__bcardsModsReady]).then(() => {
   setTimeout(() => {
     const fonts = document.createElement('link');
     fonts.rel = 'stylesheet';
-    fonts.href = '/games/assets/fonts.css?v=20261204-mobile2';
+    fonts.href = '/games/assets/fonts.css?v=20261204-claimall';
     fonts.onload = () => Promise.all([
       document.fonts.load('400 16px Archive', '人类档案馆'),
       document.fonts.load('750 16px Archive', '1000亿分之一')

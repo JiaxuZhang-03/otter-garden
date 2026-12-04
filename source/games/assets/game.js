@@ -8357,7 +8357,7 @@ function langReady(code){return code==='zh'||!!I18N[code]?.ready;}
 async function loadLanguage(code){
   async function loadPack(locale){
     if(langReady(locale))return;
-    const {default:install}=await import('./languages/'+locale+'.js?v=20261204-mobile2');
+    const {default:install}=await import('./languages/'+locale+'.js?v=20261204-claimall');
     const patches=I18N[locale];
     install(I18N,i18nWishes,WISH_CALLS);
     Object.assign(I18N[locale].words,patches.words);
@@ -11748,11 +11748,22 @@ const goldTaken=m=>save.level.lv<goldNeed(m);
 // five basic packs, taken again five minutes after each claim
 const BASE_GIFT=BASIC_PACK,BASE_GIFT_N=5,BASE_CD=5*60*1000;
 const baseLeft=m=>Math.max(0,(m.baseAt??0)+BASE_CD-Date.now());
+function marketClaimableCount(m=marketState()){
+  const gold=Math.max(0,Math.floor((save.level.lv-goldNeed(m))/10)+1);
+  return gold+(baseLeft(m)?0:BASE_GIFT_N)+m.offers.filter((_,i)=>!m.claimed.includes(i)).length;
+}
+function updateMarketClaimAll(m=marketState()){
+  const count=marketClaimableCount(m),button=byId('marketClaimAll');
+  button.disabled=count===0;
+  const label=count?`一键领取（${count}包）`:'一键领取';
+  if(button.textContent!==label)button.textContent=label;
+}
 function updateMarketDot(){
   const m=marketState(),free=(goldTaken(m)?0:1)+(baseLeft(m)?0:1)+m.offers.length-m.claimed.length,button=byId('marketButton');
   let badge=button.querySelector('.entry-badge');
   if(!badge){badge=document.createElement('i');badge.className='entry-badge';button.querySelector('.entry-icon').appendChild(badge);}
   badge.textContent=free;badge.hidden=!free;button.classList.toggle('nudge',free>0);
+  updateMarketClaimAll(m);
 }
 setInterval(()=>{if(screen==='home')updateMarketDot();},60000);
 let marketTimer=0;
@@ -11765,6 +11776,7 @@ function tickMarket(){
   const left=baseLeft(m),box=byId('baseOffer');
   if(box&&box.classList.contains('taken')!==(left>0))renderBaseOffer();
   else if(left)byId('baseTimer').innerHTML=`重置 <b>${pad(Math.ceil(left/1000))}</b>`;
+  updateMarketClaimAll(m);
 }
 const MARKET_FREE='goldFamous:1';
 const FREE_CLAIM_LABEL='免费领取<i class="entry-badge" aria-hidden="true">1</i>';
@@ -11822,6 +11834,13 @@ function showMarket(){
   clearInterval(marketTimer);marketTimer=setInterval(()=>{if(screen==='market')tickMarket();else clearInterval(marketTimer);},1000);
 }
 byId('marketButton').addEventListener('click',showMarket);
+byId('marketClaimAll').addEventListener('click',()=>{
+  const count=marketClaimableCount();
+  if(!count){updateMarketClaimAll();return;}
+  __modClaimAllMarket();
+  sfx('claim');
+  byId('marketClaimStatus').textContent=`已领取 ${count} 包，已放入背包。`;
+});
 byId('marketView').addEventListener('click',event=>{
   const button=event.target.closest('[data-claim],[data-free],[data-base]');
   if(!button||button.disabled)return;
@@ -13427,8 +13446,12 @@ function __modClaimGold(){
 }
 function __modClaimAllMarket(){
   const m = marketState(), got = [];
-  const gold = __modClaimGold();
-  if(gold.ok) got.push(gold.key);
+  // Collect currently eligible rewards without skipping cooldowns or level gates.
+  while(!goldTaken(m)){
+    m.goldClaimLevel = goldNeed(m);
+    save.packs[MARKET_FREE] = (save.packs[MARKET_FREE]??0) + 1;
+    got.push(MARKET_FREE);
+  }
   if(!baseLeft(m)){
     m.baseAt = Date.now();
     save.packs[BASE_GIFT] = (save.packs[BASE_GIFT]??0) + BASE_GIFT_N;
@@ -13442,7 +13465,12 @@ function __modClaimAllMarket(){
     save.packs[key] = (save.packs[key]??0) + 1;
     got.push(key);
   });
-  storeSave(); trophyBump('market'); renderMarket(); updateMarketDot();
+  if(got.length){
+    storeSave();
+    // Match individual claims: the five-pack basic gift is one market claim.
+    got.forEach(()=>trophyBump('market'));
+  }
+  renderMarket();
   return got;
 }
 function __modSkipMarket(){

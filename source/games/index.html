@@ -105,10 +105,10 @@ Noto Sans CJK font subset — Copyright 2010-2012, Google Corporation.
  OTHER DEALINGS IN THE FONT SOFTWARE.
 
 -->
-<link rel="stylesheet" href="/games/assets/styles.css?v=20261204-mobile2">
-<link rel="stylesheet" href="/games/assets/mods.css?v=20261204-mobile2">
-<link rel="stylesheet" href="/games/assets/overrides.css?v=20261204-mobile2">
-<link rel="stylesheet" href="/games/assets/mobile.css?v=20261204-mobile2">
+<link rel="stylesheet" href="/games/assets/styles.css?v=20261204-claimall">
+<link rel="stylesheet" href="/games/assets/mods.css?v=20261204-claimall">
+<link rel="stylesheet" href="/games/assets/overrides.css?v=20261204-claimall">
+<link rel="stylesheet" href="/games/assets/mobile.css?v=20261204-claimall">
 
 
 <style>
@@ -117,9 +117,9 @@ Noto Sans CJK font subset — Copyright 2010-2012, Google Corporation.
 #game-loading p { margin:0; }
 #game-loading a { color:inherit; text-underline-offset:4px; }
 </style>
-<script defer src="/games/assets/game.js?v=20261204-mobile2"></script>
-<script defer src="/games/assets/mods.js?v=20261204-mobile2"></script>
-<script defer src="/games/assets/boot.js?v=20261204-mobile2"></script>
+<script defer src="/games/assets/game.js?v=20261204-claimall"></script>
+<script defer src="/games/assets/mods.js?v=20261204-claimall"></script>
+<script defer src="/games/assets/boot.js?v=20261204-claimall"></script>
 </head>
 <body>
 <div id="game-loading" role="status" aria-live="polite">
@@ -199,7 +199,8 @@ Noto Sans CJK font subset — Copyright 2010-2012, Google Corporation.
     <div class="cta-row"><button class="primary" id="againButton"><span class="lead" data-icon="star"></span><span id="againLabel">下一包</span><span class="again-dots" id="againDots" aria-hidden="true"></span><span class="arrow" data-icon="arrow"></span></button></div>
   </section>
   <section class="market" id="marketView" hidden aria-labelledby="marketTitle">
-    <h2 id="marketTitle">市场</h2>
+    <div class="market-heading"><h2 id="marketTitle">市场</h2><button type="button" class="claim" id="marketClaimAll" aria-describedby="marketClaimStatus">一键领取</button></div>
+    <p id="marketClaimStatus" role="status" aria-live="polite">领取所有已就绪的卡包</p>
     <div class="market-free" id="marketFree"></div>
     <div class="market-bar"><p class="market-timer" id="marketTimer"></p></div>
     <div class="market-grid" id="marketGrid"></div>
