@@ -118,424 +118,89 @@ window.__bcardsModsReady = window.__bcardsReady.then(function(){
     log('本轮能领的都已领完（基础包还在冷却，或黄金名人包等级未到，也没有宝箱）。');
     return 0;
   }
-  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
-  var TIER_CLASS = ['mod-tier-0','mod-tier-1','mod-tier-2','mod-tier-3','mod-tier-4'];
-  /* ---- one-click grid open: same-kind packs, one group at a time ----
-     Run 5c A: batch-playback style. Packs are opened lazily one at a
-     time via B.openOnePack (every card of every pack is collected into
-     the binder, exactly as before); each card is shown full-size with
-     the original renderer (B.renderPerson(p,'batch',false)) for ~2s,
-     by moving the original #cardStage into #modBatchStage. No ceremony
-     (SSR 8.4s / UR 10.2s would break the ~2s rhythm); the card HTML
-     itself is 100% original rendering. Level-ups gained mid-playback
-     cannot pop the dialog: collectPendingPack(batch=true) only mutates
-     save.level, and levelUpDialog() only runs on the home screen
-     (verified by probe). On return-home we settle the level display
-     via shownFromSave()+renderLevel(); the celebration dialog itself
-     is left to the next original home-return path.
-     After a group finishes (played through OR skipped), ALL its cards
-     go into the grid as scaled-down full card faces: the original
-     binder-card markup (pixel portrait snapshot + name + birthplace/age
-     + NO. + rarity/score grade), NOT name-only strips. B group owns the
-     final animated version; this minimal version has no FLIP. */
-  var CARD_DWELL_MS = 2000;
-  var grid = {busy:false, stop:false, groups:[], idx:0, totalOpened:0, best:null, rares:[], totalPacks:0, cards:[], shown:0, timer:0, epoch:0, groupPacksOpened:0, lvBefore:0, stageHome:null, snaps:{}, drawsAtLoad:0, gateTrips:0};
-  window.__modBatch = grid;
+  // Reference interaction: select quantity, use original reveals, inspect sorted results.
   function escHtml(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  var multiResult=null, multiCards=[], onlyNew=false, summaryOpen=false, previewOpen=false;
   function refreshOpenAll(){
     refreshChest();
-    var btn = $('modOpenAllBtn'); if(!btn) return;
-    if(grid.busy){ btn.textContent = '开包中，点一下停止'; return; }
-    var groups = B.groupPacks(), total = 0;
-    groups.forEach(function(g){ total += g.count; });
-    btn.textContent = total > 0 ? '一键开全部（' + total + ' 包）' : '一键开全部';
+    var count=B.save.packs[B.save.currentPack]||0;
+    var allowed=!['past','namesake'].includes(B.save.currentPack.split(':')[0]);
+    var button=$('modMultiOpenBtn');
+    if(button){button.hidden=!allowed||count<2;button.textContent='连开多包 ×'+count;}
   }
-  function gridSummary(list){
-    var best = null;
-    list.forEach(function(p){ if(!best || p.score > best.score) best = p; });
-    var rares = list.filter(function(p){ return p.tier >= 2; });
-    return {best: best, rares: rares};
-  }
-  function gridEpochBump(){
-    grid.epoch++;
-    if(grid.timer){ clearTimeout(grid.timer); grid.timer = 0; }
-  }
-  function dwell(ms){
-    return new Promise(function(res){ grid.timer = setTimeout(function(){ grid.timer = 0; res(); }, ms); });
-  }
-  function moveStageIn(){
-    var cs = document.getElementById('cardStage');
-    var stage = $('modBatchStage');
-    if(!cs || !stage) return;
-    if(cs.parentElement !== stage){
-      grid.stageHome = {parent: cs.parentElement, next: cs.nextSibling};
-      stage.appendChild(cs);
+  function openMultiConfig(key){
+    if(B.getScreen()!=='home'){
+      B.openDialog('连开多包','<p>请先返回主页，完成当前卡片查看后再开包。</p>');return;
     }
-    stage.hidden = false;
-    var g = $('modGrid'); if(g) g.hidden = true;
+    var groups=B.groupPacks();
+    if(!groups.length){B.openDialog('连开多包','<p>暂无可连开的卡包。前世包和同名包需要填写名字，请单独开启。</p>');return;}
+    key=groups.some(g=>g.key===key)?key:groups[0].key;
+    var group=groups.find(g=>g.key===key),count=group.count;
+    var choices=groups.map(g=>'<option value="'+escHtml(g.key)+'"'+(g.key===key?' selected':'')+'>'+escHtml(g.name)+' ×'+g.count+'</option>').join('');
+    var presets=[5,10].filter(n=>n<=count).map(n=>'<button type="button" class="claim" data-multi-count="'+n+'">连开 '+n+' 包</button>').join('');
+    B.openDialog('连开多包','<div class="multi-config"><label>卡包<select id="multiPackSelect">'+choices+'</select></label><p>'+group.cardsPerPack+' 张/包 · 当前库存 ×'+count+'</p><div class="multi-actions">'+presets+'<button type="button" class="claim" data-multi-count="'+count+'">全部开启（×'+count+'）</button></div><div class="multi-actions"><input id="multiCount" type="number" inputmode="numeric" min="1" max="'+count+'" value="'+Math.min(5,count)+'" aria-label="自定义包数"><button type="button" class="claim" data-multi-count="custom">确认连开</button></div><p id="multiMessage" role="status"></p></div>');
+    $('multiPackSelect').addEventListener('change',e=>openMultiConfig(e.target.value));
   }
-  function moveStageOut(){
-    var cs = document.getElementById('cardStage');
-    var stage = $('modBatchStage');
-    if(stage) stage.hidden = true;
-    if(cs && grid.stageHome && grid.stageHome.parent){
-      grid.stageHome.parent.insertBefore(cs, grid.stageHome.next);
-      grid.stageHome = null;
-    }
-    var g = $('modGrid'); if(g) g.hidden = false;
+  function showMultiSummary(){
+    var result=multiResult,newKeys=new Set(result.newKeys);
+    summaryOpen=true;previewOpen=false;
+    $('multiPreviewNav').hidden=true;
+    var visible=multiCards.map((p,i)=>({p,i})).filter(({p})=>!onlyNew||newKeys.has(B.personKey(p)));
+    var cards=visible.map(({p,i})=>'<button type="button" class="multi-result rarity-frame '+TIER_NAMES[p.tier]+'" data-multi-card="'+i+'"><canvas width="336" height="176" aria-hidden="true"></canvas><strong>'+escHtml(B.nameOf(p))+'</strong><span>'+TIER_NAMES[p.tier]+' · '+p.score+' 分'+(newKeys.has(B.personKey(p))?' · 新卡':'')+'</span></button>').join('');
+    B.openDialog('连开结果','<p>开启 '+result.count+' 包 · 共 '+result.cards.length+' 张 · 新收录 '+result.newKeys.length+' 张</p><p>按稀有度、评分从高到低排列，点卡片查看详情。</p><div class="multi-actions"><button type="button" class="claim" id="multiOnlyNew" aria-pressed="'+onlyNew+'">只看新卡</button><button type="button" class="claim" id="multiDone">返回开包</button></div><div class="multi-results">'+(cards||'<p>本次没有新卡。</p>')+'</div>');
+    $('dialogBody').querySelectorAll('.multi-result canvas').forEach((canvas,i)=>B.portrait(canvas,visible[i].p));
+    $('multiOnlyNew').addEventListener('click',()=>{onlyNew=!onlyNew;showMultiSummary();});
+    $('multiDone').addEventListener('click',()=>{$('dialog').close();});
   }
-  function snapPortrait(p){
-    /* The original paints the pixel scene synchronously inside
-       renderPerson (portrait() -> pxPaint putImageData). Copy that
-       84x44 scene into a 336x176 still for the grid thumb; smoothing
-       off keeps the pixel art crisp. Best-effort: a failed snapshot
-       only leaves the thumb blank, the cell still shows name/meta/grade. */
-    try{
-      var src = document.querySelector('#personCard .portrait canvas');
-      if(!src) return;
-      var c = document.createElement('canvas');
-      c.width = 336; c.height = 176;
-      var ctx = c.getContext('2d');
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(src, 0, 0, 336, 176);
-      grid.snaps[B.personKey(p)] = c;
-    }catch(e){}
+  function previewMultiCard(index){
+    summaryOpen=false;previewOpen=true;
+    $('dialog').close();
+    B.renderPerson(multiCards[index],'binder',false);
+    $('resultBackLabel').textContent='返回连开结果';
+    var nav=$('multiPreviewNav');nav.hidden=false;
+    nav.innerHTML='<button type="button" class="claim" data-multi-prev="'+(index-1)+'" '+(index===0?'disabled':'')+'>上一张</button><span>'+(index+1)+' / '+multiCards.length+'</span><button type="button" class="claim" data-multi-prev="'+(index+1)+'" '+(index===multiCards.length-1?'disabled':'')+'>下一张</button>';
   }
-  function showBatchCardInStage(p){
-    moveStageIn();
-    var g = grid.groups[grid.idx];
-    $('modGridTitle').textContent = '一键开全部 · ' + g.name + '（' + g.count + ' 包）';
-    $('modGridProg').textContent = '第 ' + grid.shown + ' 张 · 本组已开 ' + grid.groupPacksOpened + '/' + g.count + ' 包 · 第 ' + (grid.idx + 1) + ' 组 / 共 ' + grid.groups.length + ' 组';
-    B.renderPerson(p, 'batch', false);
-    snapPortrait(p);
-  }
-  function noteCards(persons){
-    persons.forEach(function(p){
-      grid.cards.push(p);
-      if(!grid.best || p.score > grid.best.score) grid.best = p;
-      if(p.tier >= 2) grid.rares.push(p);
+  function buildMultiOpen(){
+    var button=document.createElement('button');
+    button.id='modMultiOpenBtn';button.type='button';button.className='claim multi-open';
+    $('stage').insertAdjacentElement('afterend',button);
+    button.addEventListener('click',()=>openMultiConfig(B.save.currentPack));
+    var skip=document.createElement('button');
+    skip.id='multiSkip';skip.type='button';skip.textContent='跳过 · 查看结果';skip.className='claim';skip.hidden=true;
+    document.body.appendChild(skip);
+    skip.addEventListener('click',()=>B.finishMultiOpen());
+    var nav=document.createElement('div');nav.id='multiPreviewNav';nav.className='multi-actions';nav.hidden=true;
+    $('shareRow').insertAdjacentElement('beforebegin',nav);
+    nav.addEventListener('click',e=>{var b=e.target.closest('[data-multi-prev]');if(b&&!b.disabled)previewMultiCard(Number(b.dataset.multiPrev));});
+    $('resultBack').addEventListener('click',e=>{
+      if(!previewOpen)return;e.preventDefault();e.stopImmediatePropagation();showMultiSummary();
+    },true);
+    $('dialog').addEventListener('close',()=>{
+      if(!summaryOpen)return;
+      summaryOpen=false;previewOpen=false;nav.hidden=true;
+      B.returnFromMultiOpen();refreshStatus();refreshOwned();
     });
-    grid.totalOpened += persons.length;
-  }
-  function openPackChecked(key){
-    /* P0 hard gate: the cards we show must be exactly the cards the
-       binder gained from this pack (by key/NO.). openOnePack already
-       derives its list from the keys diff, but if its return ever
-       disagrees with the diff (e.g. all-duplicate pack falling back
-       to `got`), re-derive the display list from the collected keys
-       instead of trusting the return. */
-    var before = B.save.keys.slice();
-    var persons = B.openOnePack(key) || [];
-    var added = B.save.keys.filter(function(k){ return before.indexOf(k) < 0; });
-    var rkeys = persons.map(function(p){ return B.personKey(p); });
-    var same = rkeys.length === added.length && rkeys.every(function(k){ return added.indexOf(k) >= 0; });
-    if(!same){
-      grid.gateTrips++;
-      log('⚠ 本包展示与图鉴对不上（展示 ' + rkeys.length + ' 张，图鉴新增 ' + added.length + ' 张），已按图鉴重算。');
-      persons = added.map(function(k){ try{ return B.loadPerson(k); }catch(e){ return null; } }).filter(function(p){ return !!p; });
-    }
-    return persons;
-  }
-  function renderBatchGroupHead(g){
-    $('modGridTitle').textContent = '一键开全部 · ' + g.name + '（' + g.count + ' 包）';
-    $('modGridProg').textContent = '第 ' + (grid.idx + 1) + ' 组 / 共 ' + grid.groups.length + ' 组';
-    $('modGridFoot').textContent = '';
-    $('modGridNext').hidden = true;
-    $('modGridStop').hidden = false;
-    $('modGridSkip').hidden = false;
-  }
-  /* ---- Run 5c Group B: skip button + collapsed grid (full-card minis) ----
-     showBatchGrid(cards): render every card of a group as a shrunken
-     FULL original card face (B.renderPerson, the same renderer as batch
-     playback; the .card scales itself down via its own cqi container
-     units) and lay them out in a centered grid (--mod-cols by count).
-     Header buttons hide during the FLIP fly-in and are restored after;
-     the returned Promise resolves once settled (buttons restored,
-     grid.busy false). The live #personCard is re-rendered per card, so
-     each cell holds a deep clone (canvases copied with drawImage);
-     ids and original delegated-click triggers are stripped from clones
-     so the grid delegate owns every tap. */
-  function showBatchGrid(cards){
-    moveStageOut();
-    var overlay = $('modGridOverlay');
-    var gridEl = $('modGrid');
-    var nextBtn = $('modGridNext');
-    var closeBtn = $('modGridClose');
-    var list = (cards && cards.length) ? cards : [];
-    var n = list.length;
-    overlay.hidden = false;
-    gridEl.innerHTML = '';
-    gridEl.classList.remove('mod-batch');
-    gridEl.classList.add('mod-batch');
-    gridEl.style.setProperty('--mod-cols', n <= 4 ? 2 : (n <= 9 ? 3 : (n <= 16 ? 4 : 5)));
-    if(nextBtn) nextBtn.hidden = true;
-    if(closeBtn) closeBtn.hidden = true;
-    grid.busy = true;
-    $('modGridProg').textContent = '本组完成 · 共 ' + n + ' 张卡';
-    var s = gridSummary(list);
-    var foot = '本组共 ' + n + ' 张卡';
-    if(s.best) foot += '；最好：' + s.best.name + ' ' + TIER_NAMES[s.best.tier] + ' ' + s.best.score + ' 分';
-    if(s.rares.length) foot += '；SR 以上：' + s.rares.map(function(p){ return p.name + ' ' + TIER_NAMES[p.tier] + ' ' + p.score + ' 分'; }).join('、');
-    if(n) foot += '。';
-    $('modGridFoot').textContent = n ? foot : '这一组没有开出卡片';
-    var cells = [];
-    var liveCard = document.getElementById('personCard');
-    for(var i = 0; i < n; i++){
-      var p = list[i];
-      var key = (p && p.id != null) ? B.personKey(p) : '';
-      var cell = document.createElement('div');
-      cell.className = 'mod-cell mod-fly-target';
-      if(key) cell.setAttribute('data-pkey', key);
-      var cardNode = null;
-      try{
-        B.renderPerson(p, 'batch', false);
-        if(liveCard){
-          cardNode = liveCard.cloneNode(true);
-          if(cardNode.removeAttribute) cardNode.removeAttribute('id');
-          if(cardNode.style){ cardNode.style.removeProperty('--card-font-scale'); cardNode.style.removeProperty('--archive-cqi'); }
-          var srcCanvases = liveCard.querySelectorAll('canvas');
-          var dstCanvases = cardNode.querySelectorAll('canvas');
-          for(var c = 0; c < dstCanvases.length && c < srcCanvases.length; c++){
-            try{
-              var dc = dstCanvases[c], sc = srcCanvases[c];
-              dc.width = sc.width; dc.height = sc.height;
-              var dctx = dc.getContext('2d');
-              if(dctx && dctx.drawImage) dctx.drawImage(sc, 0, 0);
-            }catch(e){}
-          }
-          var bad = cardNode.querySelectorAll('[id],[data-ability],[data-more-tags],[data-life-rank]');
-          for(var b = 0; b < bad.length; b++){
-            bad[b].removeAttribute('id');
-            bad[b].removeAttribute('data-ability');
-            bad[b].removeAttribute('data-more-tags');
-            bad[b].removeAttribute('data-life-rank');
-          }
-          cardNode.classList.remove('batch-flip');
-          cardNode.classList.add('binder-card');
-        }
-      }catch(e){}
-      if(!cardNode){
-        cardNode = document.createElement('div');
-        cardNode.className = 'mod-mini ' + TIER_CLASS[p.tier];
-        cardNode.innerHTML = '<div class="mod-mini-name">' + p.name + '</div><div>' + TIER_NAMES[p.tier] + ' ' + p.score + ' 分</div>';
+    $('dialogBody').addEventListener('click',e=>{
+      var selected=e.target.closest('[data-multi-count]');
+      if(selected){
+        var input=$('multiCount'),count=selected.dataset.multiCount==='custom'?Number(input.value):Number(selected.dataset.multiCount);
+        if(!Number.isInteger(count)||count<1||count>Number(input.max)){$('multiMessage').textContent='请输入 1 至 '+input.max+' 之间的整数。';return;}
+        var key=$('multiPackSelect').value;
+        $('dialog').close();
+        if(B.startMultiOpen(key,count)){skip.hidden=false;skip.disabled=true;}
+        else B.openDialog('暂时无法连开','<p>请等待当前开包或切换动画结束后重试。</p>');
+        return;
       }
-      cell.appendChild(cardNode);
-      gridEl.appendChild(cell);
-      cells.push(cell);
-      /* A-group contract (frozen accept script reads these selectors):
-         .binder-meta strong = card name, .card-grade = rarity + score.
-         B's clone shows them visually in the original's detail layout;
-         carry machine-readable duplicates in the cell so the gate can
-         verify names/scores against the binder. 1px hidden, zero visual
-         change, no CSS dependency. */
-      try{
-        var meta = document.createElement('div');
-        meta.className = 'binder-meta';
-        meta.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;';
-        var st = document.createElement('strong'); st.textContent = p.name; meta.appendChild(st);
-        var gd = document.createElement('span'); gd.className = 'card-grade';
-        gd.textContent = TIER_NAMES[p.tier] + ' ' + p.score; meta.appendChild(gd);
-        cell.appendChild(meta);
-      }catch(e){}
-      /* mini cards shrink the original's clamped fonts: the original sizes
-         its text as clamp(FLOORpx, N*cqi, CEILpx) * --card-font-scale, and
-         at mini widths the px floors stop the cqi shrink (names wrap, the
-         lower card overflows .card-inner's hidden overflow and is cut).
-         N/FLOOR across the card's font rules is 0.41-0.48, so setting
-         --card-font-scale to ~0.44 * mini-cqi lands the clamped sizes back
-         on their true cqi values and the whole face shrinks proportionally. */
-      if(cardNode && cardNode.classList && cardNode.classList.contains('card')){
-        var cw = cell.getBoundingClientRect ? cell.getBoundingClientRect().width : 0;
-        var fs = cw > 0 ? 0.44 * cw / 100 : 1;
-        cardNode.style.setProperty('--card-font-scale', fs.toFixed(3));
-      }
-    }
-    var g = grid.groups[grid.idx];
-    if(g) $('modGridTitle').textContent = '一键开全部 · ' + g.name + '（本组 ' + (cards || []).length + ' 张卡）';
-    /* home screen is A's closeGrid's job (B.show('home') there); setting
-       it here would let the original's levelUpDialog open over the grid
-       mid-batch and block the grid buttons */
-    function settle(){
-      for(var j = 0; j < cells.length; j++){
-        cells[j].classList.remove('mod-fly-target');
-        cells[j].classList.add('mod-shown');
-      }
-      if(closeBtn) closeBtn.hidden = false;
-      grid.busy = false;
-    }
-    var reduced = false;
-    try{ reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ reduced = false; }
-    var probe = document.createElement('div');
-    if(reduced || n === 0 || typeof probe.animate !== 'function' || !overlay.getBoundingClientRect){
-      settle();
-      return Promise.resolve();
-    }
-    return new Promise(function(resolve){
-      var clones = [];
-      var done = 0;
-      var settled = false;
-      function settleAll(){
-        if(settled) return;
-        settled = true;
-        for(var k = 0; k < clones.length; k++){
-          if(clones[k] && clones[k].parentNode) clones[k].parentNode.removeChild(clones[k]);
-        }
-        settle();
-        resolve();
-      }
-      function oneDone(){ done++; if(done >= cells.length) settleAll(); }
-      /* safety: never leave the grid busy if a finish event never fires */
-      setTimeout(function(){ if(!settled) settleAll(); }, 550 + cells.length * 45 + 150);
-      var or = overlay.getBoundingClientRect();
-      var cx = or.left + or.width / 2;
-      var cy = or.top + or.height / 2;
-      for(var i = 0; i < cells.length; i++){
-        (function(idx){
-          var cell = cells[idx];
-          var mini = cell.querySelector('.card') || cell.firstChild;
-          if(!mini){ oneDone(); return; }
-          var clone = mini.cloneNode(true);
-          if(clone.removeAttribute) clone.removeAttribute('id');
-          var srcCs = mini.querySelectorAll('canvas');
-          var dstCs = clone.querySelectorAll('canvas');
-          for(var c = 0; c < dstCs.length && c < srcCs.length; c++){
-            try{
-              var dc2 = dstCs[c], sc2 = srcCs[c];
-              dc2.width = sc2.width; dc2.height = sc2.height;
-              var dctx2 = dc2.getContext('2d');
-              if(dctx2 && dctx2.drawImage) dctx2.drawImage(sc2, 0, 0);
-            }catch(e){}
-          }
-          clone.classList.add('mod-fly');
-          clone.classList.remove('batch-flip');
-          document.body.appendChild(clone);
-          clones.push(clone);
-          var tr = cell.getBoundingClientRect();
-          clone.style.width = tr.width + 'px';
-          var cr = clone.getBoundingClientRect();
-          clone.style.left = (cx - cr.width / 2) + 'px';
-          clone.style.top = (cy - cr.height / 2) + 'px';
-          var dx = (tr.left + tr.width / 2) - cx;
-          var dy = (tr.top + tr.height / 2) - cy;
-          var sx = tr.width / cr.width;
-          var sy = tr.height / cr.height;
-          var anim = clone.animate([
-            {transform:'translate(0px,0px) scale(1,1)'},
-            {transform:'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')'}
-          ], {duration:550, delay:idx * 45, easing:'cubic-bezier(.2,.7,.2,1)', fill:'forwards'});
-          var fired = false;
-          function doneOne(){ if(fired) return; fired = true; oneDone(); }
-          anim.onfinish = doneOne;
-          anim.oncancel = doneOne;
-        })(i);
-      }
+      var card=e.target.closest('[data-multi-card]');if(card)previewMultiCard(Number(card.dataset.multiCard));
     });
-  }
-  window.__modShowBatchGrid = showBatchGrid;
-  function snapMissing(persons){
-    /* Cards opened by skip were never shown on stage: render each
-       synchronously (no paint happens mid-loop) and snapshot it. */
-    persons.forEach(function(p){
-      if(grid.snaps[B.personKey(p)]) return;
-      try{ B.renderPerson(p, 'batch', false); }catch(e){}
-      snapPortrait(p);
+    window.addEventListener('multiopen:ready',()=>{skip.disabled=false;});
+    window.addEventListener('multiopen:complete',e=>{
+      skip.hidden=true;multiResult=e.detail;onlyNew=false;
+      multiCards=multiResult.cards.slice().sort((a,b)=>b.tier-a.tier||b.score-a.score);
+      showMultiSummary();refreshOpenAll();
     });
-  }
-  function skipCurrentGroup(){
-    if(!grid.busy) return;
-    gridEpochBump();
-    var g = grid.groups[grid.idx];
-    var guard = 0;
-    while(!grid.stop && guard++ < 200){
-      if(!B.save.packs[g.key] || B.save.packs[g.key] <= 0) break;
-      var persons = openPackChecked(g.key);
-      grid.groupPacksOpened++;
-      grid.totalPacks = (grid.totalPacks||0) + 1;
-      noteCards(persons);
-    }
-    grid.shown = grid.cards.length;
-    refreshStatus(); refreshOwned(); refreshOpenAll();
-    /* cover ALL group cards: ones queued-but-unplayed before the skip
-       were never shown on stage and are not in any pack list — render
-       and snapshot every card still missing a snapshot. */
-    snapMissing(grid.cards);
-    finishBatchGroup(g);
-  }
-  function finishBatchGroup(g){
-    showBatchGrid(grid.cards);
-    var foot = '本组开了 ' + grid.groupPacksOpened + ' 包，共 ' + grid.cards.length + ' 张卡' + (grid.stop ? '（已停止）' : '') + '。';
-    var s = gridSummary(grid.cards);
-    if(s.best) foot += '\n本组最好：' + s.best.name + ' ' + TIER_NAMES[s.best.tier] + ' ' + s.best.score + ' 分。';
-    if(s.rares.length) foot += '\nSR 以上：' + s.rares.map(function(p){ return p.name + ' ' + TIER_NAMES[p.tier] + ' ' + p.score; }).join('、') + '。';
-    if(grid.gateTrips) foot += '\n⚠ 有 ' + grid.gateTrips + ' 包展示与图鉴对不上，已按图鉴重算。';
-    $('modGridFoot').textContent = foot;
-    log(foot);
-    $('modGridStop').hidden = true;
-    $('modGridSkip').hidden = true;
-    $('modGridProg').textContent = '本组完成';
-    var next = $('modGridNext');
-    if(!grid.stop && grid.idx + 1 < grid.groups.length){
-      var ng = grid.groups[grid.idx + 1];
-      next.hidden = false; next.textContent = '下一组：' + ng.name + ' ×' + ng.count;
-    } else {
-      next.hidden = false; next.textContent = grid.stop ? '收起' : '返回开包 →';
-      var total = '累计开了 ' + ((B.save.draws || 0) - (grid.drawsAtLoad || 0)) + ' 包，共 ' + grid.totalOpened + ' 张卡。';
-      if(grid.best) total += '最好：' + grid.best.name + ' ' + TIER_NAMES[grid.best.tier] + ' ' + grid.best.score + ' 分。';
-      $('modGridFoot').textContent = foot + '\n' + total;
-    }
-    try{ B.renderBinder(); }catch(e){}
-    grid.busy = false; refreshOpenAll();
-  }
-  async function runBatchGroup(g){
-    grid.cards = []; grid.shown = 0; grid.groupPacksOpened = 0;
-    renderBatchGroupHead(g);
-    var epoch = grid.epoch;
-    var queue = [];
-    function openNextPack(){
-      if(!B.save.packs[g.key] || B.save.packs[g.key] <= 0) return false;
-      var persons = openPackChecked(g.key);
-      grid.groupPacksOpened++;
-      grid.totalPacks = (grid.totalPacks||0) + 1;
-      noteCards(persons);
-      queue = queue.concat(persons);
-      refreshStatus(); refreshOwned(); refreshOpenAll();
-      return true;
-    }
-    while(!grid.stop && epoch === grid.epoch){
-      if(!queue.length){
-        if(!openNextPack()) break;
-        if(!queue.length) continue;
-      }
-      var p = queue.shift();
-      grid.shown++;
-      showBatchCardInStage(p);
-      await dwell(CARD_DWELL_MS);
-    }
-    if(epoch !== grid.epoch) return;
-    finishBatchGroup(g);
-  }
-  function startGrid(){
-    if(grid.busy){ grid.stop = true; return; }
-    var groups = B.groupPacks();
-    if(!groups.length){ log('背包是空的（前世/同名包要填名字，不能一键开）。'); return; }
-    grid.busy = true; grid.stop = false; grid.groups = groups; grid.idx = 0; grid.totalOpened = 0; grid.best = null; grid.rares = []; grid.totalPacks = 0; grid.cards = []; grid.shown = 0; grid.groupPacksOpened = 0; grid.epoch++; grid.gateTrips = 0;
-    grid.snaps = {};
-    grid.lvBefore = (B.save.level && B.save.level.lv) || 0;
-    if(panelEl) panelEl.hidden = true;
-    $('modGridOverlay').hidden = false;
+    new MutationObserver(refreshOpenAll).observe($('pileCount'),{childList:true,characterData:true,subtree:true});
     refreshOpenAll();
-    runBatchGroup(groups[0]);
-  }
-  function closeGrid(){
-    gridEpochBump();
-    grid.busy = false; grid.stop = false;
-    moveStageOut();
-    $('modGridOverlay').hidden = true;
-    try{ B.show('home'); }catch(e){}
-    try{ B.syncCurrentPack(); }catch(e){}
-    try{ B.shownFromSave(); B.renderLevel(); }catch(e){}
-    try{ B.renderBinder(); }catch(e){}
-    refreshStatus(); refreshOpenAll();
   }
   function packOptions(select, kinds){
     select.innerHTML = '';
@@ -616,7 +281,7 @@ window.__bcardsModsReady = window.__bcardsReady.then(function(){
     }catch(e){ /* strip is best-effort */ }
   }
   function build(){
-    grid.drawsAtLoad = (B.save && B.save.draws) || 0;
+    buildMultiOpen();
     var btn = document.createElement('button');
     btn.id = 'modBtn'; btn.type = 'button'; btn.textContent = '▼'; btn.setAttribute('aria-label', '修改器');
     document.body.appendChild(btn);
@@ -625,7 +290,7 @@ window.__bcardsModsReady = window.__bcardsReady.then(function(){
     var panelBtn = document.createElement('button');
     panelBtn.id = 'modMenuPanelBtn'; panelBtn.type = 'button'; panelBtn.textContent = '修改器面板';
     var openAllBtn = document.createElement('button');
-    openAllBtn.id = 'modOpenAllBtn'; openAllBtn.type = 'button'; openAllBtn.textContent = '一键开全部';
+    openAllBtn.id = 'modOpenAllBtn'; openAllBtn.type = 'button'; openAllBtn.textContent = '连开多包';
     openAllBtn.className = 'mod-primary';
     var claimBtn = document.createElement('button');
     claimBtn.id = 'modClaimBtn'; claimBtn.type = 'button'; claimBtn.textContent = '一键领包';
@@ -634,17 +299,6 @@ window.__bcardsModsReady = window.__bcardsReady.then(function(){
     chestBtn.id = 'modChestBtn'; chestBtn.type = 'button'; chestBtn.textContent = '开宝箱';
     menu.appendChild(panelBtn); menu.appendChild(openAllBtn); menu.appendChild(claimBtn); menu.appendChild(chestBtn);
     document.body.appendChild(menu);
-    var overlay = document.createElement('div');
-    overlay.id = 'modGridOverlay'; overlay.hidden = true;
-    overlay.innerHTML =
-      '<div id="modGridHead"><div id="modGridTitle">一键开全部</div><div id="modGridProg"></div>' +
-      '<button type="button" id="modGridStop">停止</button>' +
-      '<button type="button" id="modGridSkip" hidden>跳过本组</button>' +
-      '<button type="button" id="modGridNext" hidden>下一组</button>' +
-      '<button type="button" id="modGridClose">收起</button></div>' +
-      '<div id="modBatchStage" hidden></div>' +
-      '<div id="modGrid"></div><div id="modGridFoot"></div>';
-    document.body.appendChild(overlay);
     var panel = document.createElement('div');
     panel.id = 'modPanel'; panel.hidden = true;
     panel.innerHTML =
@@ -803,7 +457,7 @@ window.__bcardsModsReady = window.__bcardsReady.then(function(){
       setMenu(false);
       panel.hidden = false; refreshStatus(); refreshOwned(); refreshChest();
     });
-    openAllBtn.addEventListener('click', function(){ setMenu(false); try{ startGrid(); }catch(e){ err(e); } });
+    openAllBtn.addEventListener('click', function(){ setMenu(false); try{ openMultiConfig(B.save.currentPack); }catch(e){ err(e); } });
     claimBtn.addEventListener('click', function(){
       setMenu(false);
       try{
@@ -828,31 +482,6 @@ window.__bcardsModsReady = window.__bcardsReady.then(function(){
         });
         refreshStatus(); refreshOwned(); refreshChest(); refreshOpenAll();
         log('宝箱开了 ' + (before - (B.save.chests || 0)) + ' 个，得包：' + (gained.join('、') || '无') + '。');
-      }catch(e){ err(e); }
-    });
-    $('modGridStop').addEventListener('click', function(){ grid.stop = true; });
-    $('modGridSkip').addEventListener('click', function(){ try{ skipCurrentGroup(); }catch(e){ err(e); } });
-    $('modGridClose').addEventListener('click', function(){
-      if(grid.busy){ grid.stop = true; return; }
-      closeGrid();
-    });
-    $('modGridNext').addEventListener('click', function(){
-      if(grid.busy) return;
-      if(grid.idx + 1 >= grid.groups.length){ closeGrid(); return; }
-      grid.idx += 1; grid.busy = true; grid.stop = false; grid.groupPacksOpened = 0; grid.epoch++;
-      refreshOpenAll();
-      runBatchGroup(grid.groups[grid.idx]);
-    });
-    $('modGrid').addEventListener('click', function(ev){
-      var m = ev.target && ev.target.closest ? ev.target.closest('[data-pkey]') : null;
-      if(!m || !m.getAttribute('data-pkey')) return;
-      if(grid.busy) return;
-      try{
-        var p = B.loadPerson(m.getAttribute('data-pkey'));
-        if(!p) return;
-        moveStageOut();
-        $('modGridOverlay').hidden = true;
-        B.renderPerson(p, 'binder');
       }catch(e){ err(e); }
     });
     $('modAddKind').addEventListener('change', function(){

@@ -61,6 +61,16 @@ for (const match of gamesEntry.matchAll(/(?:src|href)="(\/games\/assets\/[^"#?]+
   }
 }
 const gameScript = fs.readFileSync(path.join(publicDir, 'games/assets/game.js'));
+const gameResources = JSON.parse(gamesEntry.match(/id="game-resources">([^<]+)<\/script>/)[1]);
+if (gameResources.length !== 2 || !gamesEntry.includes('id="game-loading-progress"')) {
+  throw new Error('Game loading progress requires the game and controls resource list.');
+}
+for (const resource of gameResources) {
+  const file = path.join(publicDir, resource.src.split('?')[0]);
+  if (fs.statSync(file).size !== resource.bytes) {
+    throw new Error(`Update game-resources byte size in both entry pages: ${resource.src}`);
+  }
+}
 if (gameScript.length > 3000000 || gamesEntry.includes('href="/games/assets/fonts.css')) {
   throw new Error('Initial game load must not include all language packs or block on custom fonts.');
 }

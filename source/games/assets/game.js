@@ -8356,7 +8356,7 @@ function langReady(code){return code==='zh'||!!I18N[code]?.ready;}
 async function loadLanguage(code){
   async function loadPack(locale){
     if(langReady(locale))return;
-    const {default:install}=await import('./languages/'+locale+'.js?v=20261204-gifts1');
+    const {default:install}=await import(location.origin+'/games/assets/languages/'+locale+'.js?v=20261204-progress1');
     const patches=I18N[locale];
     install(I18N,i18nWishes,WISH_CALLS);
     Object.assign(I18N[locale].words,patches.words);
@@ -10449,6 +10449,7 @@ function paintBinderSort(){
   binderSortSelect.title=hint;
   // The option nodes are already localized; they are not part of the shared translation dictionary.
   binderSortSelect.replaceChildren(...options.map((name,i)=>new Option(name,String(i))));
+  binderSortSelect.add(new Option(LANG==='zh'?'综合评分':LANG==='zh-Hant'?'綜合評分':'Overall score','score'));
   binderSortSelect.value=selection;
 }
 document.addEventListener('langchange',paintBinderSort);
@@ -10456,7 +10457,7 @@ tierFilter.innerHTML=RARITIES.map((rarity,tier)=>`<button type="button" class="r
 function collectionStats(key){
   if(!binderStats.has(key)){
     const p=loadPerson(key);
-    binderStats.set(key,{tier:p.tier,values:[...p.attributes.map(stat=>stat.score),p.life??-1]});
+    binderStats.set(key,{tier:p.tier,score:p.score,values:[...p.attributes.map(stat=>stat.score),p.life??-1]});
   }
   return binderStats.get(key);
 }
@@ -11193,8 +11194,43 @@ pouch.addEventListener('pointermove',moveGrip);
 pouch.addEventListener('pointerup',endGrip);
 pouch.addEventListener('pointercancel',endGrip);
 pouch.addEventListener('lostpointercapture',endGrip);
+// Multi-open follows the reference flow: one tear, original card reveals, then a summary.
+let multiOpen=null;
+function startMultiOpen(key,count){
+  const times=Math.min(Math.floor(Number(count)),save.packs[key]??0);
+  if(!Number.isFinite(times)||times<1||['past','namesake'].includes(key.split(':')[0])||
+      multiOpen||opening||batchOpening||swapping||grip||progress>0||chestBusy||dialog.open||
+      !levelDialog.hidden||screen!=='home')return false;
+  multiOpen={key,count:times,cards:[],newKeys:[],levelBefore:save.level.lv};
+  save.currentPack=key;
+  syncCurrentPack();
+  dismissGuide();cancelTearFrame();createPending();animateTear();
+  return true;
+}
+function collectMultiPacks(){
+  const result=multiOpen,owned=new Set(save.keys);
+  for(let i=0;i<result.count;i++){
+    createPending();
+    const person=collectPendingPack(true);
+    result.cards.push(person,...revealQueue);
+    pending=null;
+  }
+  result.newKeys=[...new Set(result.cards.map(personKey).filter(key=>!owned.has(key)))];
+  result.levelAfter=save.level.lv;
+  revealQueue=result.cards.slice(1);revealTotal=result.cards.length;
+  return result.cards[0];
+}
+function finishMultiOpen(){
+  if(!multiOpen||opening||!multiOpen.cards.length)return false;
+  const result=multiOpen;multiOpen=null;
+  endCeremony();revealQueue=[];revealTotal=1;renderCardStack(0);
+  resultSource='batch';
+  window.dispatchEvent(new CustomEvent('multiopen:complete',{detail:result}));
+  return true;
+}
 function prepareNext(){
   if(opening||batchOpening)return;
+  if(multiOpen?.cards.length){finishMultiOpen();return;}
   const fromBatch=screen==='result'&&resultSource==='batch';
   if(fromBatch)clearBatchPlayback();
   endCeremony();
@@ -11244,7 +11280,7 @@ function collectPendingPack(batch=false){
   save.pending=null;
   const people=[person,...revealQueue],tiers=people.map(p=>p.tier);
   trophyOnPack(packKey,people);pityAfterPack(people);
-  if(batch){batchPacksLeft--;tiers.forEach(gainExp);}else addCharge(tiers);
+  if(batch){if(batchOpening)batchPacksLeft--;tiers.forEach(gainExp);}else addCharge(tiers);
   storeSave();counters();
   return person;
 }
@@ -11252,7 +11288,7 @@ function finishPack(){
   if(opening||progress<1||!pending||!hasPack())return;
   opening=true;
   pouch.setAttribute('aria-busy','true');
-  const person=collectPendingPack(batchOpening);
+  const person=multiOpen?collectMultiPacks():collectPendingPack(batchOpening);
   const rect=pouch.getBoundingClientRect();
   stage.classList.add('opening');
   pack3d.flyStart=performance.now();wakePack();
@@ -11266,6 +11302,7 @@ function finishPack(){
     try{setTear(0);}catch(e){console.warn('Pack reset interrupted',e);}
     try{
       if(batchOpening)showBatchCard(person);else renderPerson(person,'home',true);
+      if(multiOpen)window.dispatchEvent(new Event('multiopen:ready'));
     }catch(e){console.warn('Card presentation interrupted',e);recoverPackInput();}
   },motion.matches?45:470);
   try{burstFx(rect,best);sfx('burst',best);}catch(e){console.warn('Pack burst interrupted',e);}
@@ -11385,32 +11422,41 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden){clearBatchPlayback();endCeremony();return;}
   presentBatchCard(viewed);
 });
-function updateBinderCount(){
-  byId('binderCount').textContent=`已收录 ${number(save.keys.length)} 张卡 · ${number(save.favorites.length)} 张已收藏`;
+function binderKeys(){
+  const favored=new Set(save.favorites);
+  let keys=binderFilter?save.keys.filter(key=>favored.has(key)):save.keys.slice();
+  if(binderTier!==null)keys=keys.filter(key=>keyTier(key)===binderTier);
+  keys.reverse();
+  const selection=binderSortSelect.value,index=Number(selection)-1;
+  if(selection==='score')keys.sort((a,b)=>collectionStats(b).score-collectionStats(a).score);
+  else if(index>=0)keys.sort((a,b)=>collectionStats(b).values[index]-collectionStats(a).values[index]);
+  return keys;
+}
+function updateBinderCount(keys=binderKeys()){
+  const filtered=binderFilter||binderTier!==null;
+  byId('binderCount').textContent=`已收录 ${number(save.keys.length)} 张卡 · ${number(save.favorites.length)} 张已收藏`+(filtered?` · 当前显示 ${number(keys.length)} 张`:'');
+}
+function refreshBinder(){
+  binderPage=0;renderBinder();mainViewport.scrollTop=0;tabScroll.binder=0;
 }
 function renderBinder(){
   const list=byId('binderList');
   const favored=new Set(save.favorites);
-  let keys=binderFilter?save.keys.filter(key=>favored.has(key)):save.keys;
-  if(binderTier!==null)keys=keys.filter(key=>keyTier(key)===binderTier);
-  const sortIndex=Number(binderSortSelect.value)-1;
-  const ordered=keys.slice().reverse();
-  if(sortIndex>=0){
-    ordered.sort((a,b)=>collectionStats(b).values[sortIndex]-collectionStats(a).values[sortIndex]);
-  }
+  const keys=binderKeys();
   tierFilter.classList.toggle('active',binderTier!==null);
   tierFilter.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.tier)===binderTier)));
   byId('allTab').setAttribute('aria-pressed',String(!binderFilter));
   byId('favoritesTab').setAttribute('aria-pressed',String(binderFilter));
-  updateBinderCount();
+  updateBinderCount(keys);
+  byId('binderReset').hidden=!binderFilter&&binderTier===null&&binderSortSelect.value==='0';
   const pages=Math.max(1,Math.ceil(keys.length/BINDER_PAGE));binderPage=Math.min(binderPage,pages-1);
   const pager=byId('binderPager');pager.hidden=pages<=1;
   pager.innerHTML=`<button type="button" data-page="-1" aria-label="上一页" ${binderPage?'':'disabled'}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span><b>${binderPage+1}</b> / ${pages}</span><button type="button" data-page="1" aria-label="下一页" ${binderPage<pages-1?'':'disabled'}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   if(keys.length===0){
-    list.innerHTML=`<p class="empty">${binderFilter?'暂无收藏':'暂无卡片'}</p>`;
+    list.innerHTML=`<p class="empty">${binderTier!==null?'当前稀有度下没有'+(binderFilter?'收藏':'卡片')+'，可清除筛选查看全部卡片。':binderFilter?'暂无收藏':'暂无卡片'}</p>`;
     return;
   }
-  const start=binderPage*BINDER_PAGE,people=ordered.slice(start,start+BINDER_PAGE).map(loadCollectedPerson);
+  const start=binderPage*BINDER_PAGE,people=keys.slice(start,start+BINDER_PAGE).map(loadCollectedPerson);
   list.innerHTML=people.map((p,i)=>{
     const key=personKey(p),active=favored.has(key);
     const label=active?'取消收藏':'收藏档案';
@@ -11595,21 +11641,27 @@ byId('binderButton').addEventListener('click',()=>{
   if(opening||chestBusy||screen==='binder')return;
   sfx('nav');showBinder();
 });
-byId('allTab').addEventListener('click',()=>{sfx('tick');binderFilter=false;binderPage=0;renderBinder();});
-byId('favoritesTab').addEventListener('click',()=>{sfx('tick');binderFilter=true;binderPage=0;renderBinder();});
+byId('allTab').addEventListener('click',()=>{sfx('tick');binderFilter=false;refreshBinder();});
+byId('favoritesTab').addEventListener('click',()=>{sfx('tick');binderFilter=true;refreshBinder();});
+byId('binderReset').addEventListener('click',()=>{
+  sfx('tick');binderFilter=false;binderTier=null;binderSortSelect.value='0';
+  binderSortSelect.removeAttribute('data-sorted');refreshBinder();
+});
 tierFilter.addEventListener('click',event=>{
   const button=event.target.closest('[data-tier]');
   if(!button)return;
   const tier=Number(button.dataset.tier);
-  sfx('tick');binderTier=binderTier===tier?null:tier;binderPage=0;renderBinder();
+  sfx('tick');binderTier=binderTier===tier?null:tier;refreshBinder();
 });
 binderSortSelect.addEventListener('change',()=>{
   sfx('tick');binderPage=0;
   binderSortSelect.toggleAttribute('data-sorted',binderSortSelect.value!=='0');
-  renderBinder();mainViewport.scrollTop=0;tabScroll.binder=0;
+  refreshBinder();
 });
 byId('binderPager').addEventListener('click',event=>{const b=event.target.closest('[data-page]');if(!b||b.disabled)return;sfx('tick');binderPage+=Number(b.dataset.page);renderBinder();mainViewport.scrollTop=0;tabScroll.binder=0;});
 byId('binderList').addEventListener('click',event=>{
+  const score=event.target.closest('[data-score-rank]');
+  if(score){cardScoreDetails(loadCollectedPerson(score.dataset.scoreRank));return;}
   const favorite=event.target.closest('[data-favorite]');
   if(favorite){
     const active=toggleFavorite(favorite.dataset.favorite,favorite);
@@ -11687,11 +11739,11 @@ function updateAgain(source){
   if(multiCard){
     const shown=revealTotal-revealQueue.length;
     progress.textContent=`${shown} / ${revealTotal}`;
-    label.textContent=revealQueue.length?'下一张':source==='batch'?'返回开包':'下一包';
+    label.textContent=revealQueue.length?'下一张':multiOpen?'查看连开结果':source==='batch'?'返回开包':'下一包';
     dots.innerHTML=Array.from({length:revealTotal},(_,i)=>`<i class="${i<shown?'on':''}"></i>`).join('');
     return;
   }
-  label.textContent=source==='batch'?'返回开包':'下一包';dots.innerHTML='';
+  label.textContent=multiOpen?'查看连开结果':source==='batch'?'返回开包':'下一包';dots.innerHTML='';
 }
 
 /* ---------- entries ---------- */
@@ -13493,6 +13545,9 @@ function __modSkipMarket(){
 }
 window.__bcards = {
   version: 'mod-v2',
+  startMultiOpen, finishMultiOpen, prepareNext, openDialog, loadCollectedPerson, portrait, nameOf,
+  getScreen:()=>screen,
+  returnFromMultiOpen:()=>{resultSource='batch';prepareNext();},
   get save(){ return save; },
   storeSave, PACK_KINDS, CHIANG_ID, STORE,
   snapshot, identityOf, loadPerson, drawPerson, personKey, collectCard,
