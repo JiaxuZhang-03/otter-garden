@@ -1,4 +1,4 @@
-/* Touch devices use a lighter renderer and a layout sized to the visible screen. */
+/* Responsive layout only; animation and rendering follow the original game. */
 html.mobile-game {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -22,7 +22,6 @@ html.mobile-game .stage.has-pile .pack-wrap {
   width: min(42vw, 190px, 22dvh);
   height: auto;
   aspect-ratio: 104 / 150;
-  animation: none;
 }
 html.mobile-game .stage.has-pile .pack-wrap { width: min(38vw, 170px, 19dvh); }
 html.mobile-game .pack-fallback {
@@ -31,11 +30,6 @@ html.mobile-game .pack-fallback {
   height: 100%;
   filter: drop-shadow(0 8px 8px #3a2a1a33);
 }
-html.mobile-game .stage.opening .pack-fallback { animation: mobile-pack-out .24s ease-in both; }
-html.mobile-game .mini-sway,
-html.mobile-game .level-chest.has,
-html.mobile-game .card-body { animation: none; }
-html.mobile-game .card.reveal .card-body { animation: mobile-card-in .24s ease-out both; }
 html.mobile-game #sharedDock {
   position: relative;
   inset: auto;
@@ -74,5 +68,3 @@ html.mobile-game #modPanel {
   html.mobile-game .pack-wrap,
   html.mobile-game .stage.has-pile .pack-wrap { width: 96px; }
 }
-@keyframes mobile-pack-out { to { transform: translateY(14px); opacity: 0; } }
-@keyframes mobile-card-in { from { transform: translateY(10px); opacity: 0; } }

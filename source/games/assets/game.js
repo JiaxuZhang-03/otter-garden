@@ -6926,15 +6926,14 @@ void main(){
   gl_FragColor=vec4(col*uAlpha,uAlpha);
 }`;
 // Bounded rendering caches and mobile GPU budget; no changes to card or reward generation.
-const mobileRender=matchMedia('(pointer:coarse), (max-width:600px)').matches||/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-document.documentElement.classList.toggle('mobile-game',mobileRender);
-const limitedRender=mobileRender;
+const mobileRender=matchMedia('(pointer:coarse)').matches||/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+document.documentElement.classList.toggle('mobile-game',mobileRender||matchMedia('(max-width:600px)').matches);
+const limitedRender=mobileRender&&(olderEngine||(navigator.deviceMemory>0&&navigator.deviceMemory<=4));
 const renderDpr=()=>Math.min(devicePixelRatio||1,mobileRender?1.25:2,Math.sqrt((mobileRender?1100000:3500000)/Math.max(1,innerWidth*innerHeight)));
 function cachePut(map,key,value,limit,dispose){if(map.has(key))map.delete(key);map.set(key,value);while(map.size>limit){const k=map.keys().next().value;const old=map.get(k);map.delete(k);if(dispose)dispose(old);}return value;}
 function cacheGet(map,key){if(!map.has(key))return undefined;const v=map.get(key);map.delete(key);map.set(key,v);return v;}
 const pack3d={packKey:'base:1',ok:false,gl:null,face:0,spin:1,fly:0,flyStart:0,glow:[.5,.55,.8],last:0,raf:0,count:0};
 function initPack3d(){
-  if(mobileRender)return false;
   const canvas=byId('pack3d');
   try{
     const gl=canvas.getContext('webgl',{failIfMajorPerformanceCaveat:true,alpha:true,antialias:true,premultipliedAlpha:true});
@@ -7224,7 +7223,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&miniPack.
    starting from exactly the pose it had and ending on exactly the pose it will have, so the hand-off is invisible. */
 const swap3d={layers:null,busy:false};
 function swapLayer(forChest=false){
-  if(mobileRender)return null;
   const canvas=document.createElement('canvas');canvas.className='swap-layer';canvas.hidden=true;document.body.appendChild(canvas);
   const gl=canvas.getContext('webgl',{failIfMajorPerformanceCaveat:true,alpha:true,antialias:true,premultipliedAlpha:true});
   if(!gl){canvas.remove();return null;}
@@ -8158,7 +8156,7 @@ function readUrPity(value,keys,gifted){
   const gifts=new Set(gifted);
   return keys.some(key=>!gifts.has(key)&&loadPerson(key).tier===4)?-1:0;
 }
-const freshSave=()=>({keys:[],favorites:[],pending:null,draws:0,sound:true,guideSeen:false,wishHistory:[],cardWishes:{},drama:dramaState(),packs:{'base:1':BASE_START},baseLimited:true,chests:0,pity:{off:false,boost:0},pitySR:{off:false,boost:0},urPity:0,currentPack:'base:1',market:null,gifted:[],pastLives:{},nameOverrides:{},freeUsed:[],giftDay:null,trophy:null,level:{lv:1,charge:0},parked:{}});
+const freshSave=()=>({keys:[],favorites:[],pending:null,draws:0,sound:true,guideSeen:false,wishHistory:[],cardWishes:{},drama:dramaState(),packs:{'base:1':BASE_START},baseLimited:true,chests:0,pity:{off:false,boost:0},pitySR:{off:false,boost:0},urPity:0,currentPack:'base:1',market:null,gifted:[],pastLives:{},nameOverrides:{},freeUsed:[],giftDay:null,giftSendDay:null,trophy:null,level:{lv:1,charge:0},parked:{}});
 function normalizeSave(raw){
   const keys=Array.isArray(raw.keys)?[...new Set(raw.keys.filter(validKey))]:[];
   const present=new Set(keys);
@@ -8178,6 +8176,7 @@ function normalizeSave(raw){
   const level=raw.level&&Number.isSafeInteger(raw.level.lv)&&raw.level.lv>=1&&Number.isInteger(raw.level.charge)&&raw.level.charge>=0&&raw.level.charge<10?{lv:raw.level.lv,charge:raw.level.charge,tints:Array.isArray(raw.level.tints)?raw.level.tints.slice(0,raw.level.charge).map(t=>Math.max(0,Math.min(4,t|0))):[]}:{lv:1,charge:0,tints:[]};
   const freeUsed=Array.isArray(raw.freeUsed)?raw.freeUsed.filter(k=>typeof k==='string'&&k.length<20).slice(0,20):[];
   const giftDay=raw.giftDay&&typeof raw.giftDay.day==='string'&&Number.isInteger(raw.giftDay.count)?{day:raw.giftDay.day.slice(0,12),count:Math.max(0,raw.giftDay.count)}:null;
+  const giftSendDay=raw.giftSendDay&&typeof raw.giftSendDay.day==='string'&&Array.isArray(raw.giftSendDay.keys)?{day:raw.giftSendDay.day.slice(0,12),keys:[...new Set(raw.giftSendDay.keys.filter(validKey))].slice(0,10)}:null;
   const pastLives=Object.fromEntries(Object.entries(raw.pastLives??{}).filter(([key,name])=>present.has(key)&&typeof name==='string').map(([key,name])=>[key,name.slice(0,20)]));
   const nameOverrides=Object.fromEntries(Object.entries(raw.nameOverrides??{}).filter(([key,name])=>present.has(key)&&typeof name==='string').map(([key,name])=>[key,name.slice(0,20)]));
   const gifted=Array.isArray(raw.gifted)?raw.gifted.filter(key=>present.has(key)):[];
@@ -8197,7 +8196,7 @@ function normalizeSave(raw){
       pending=null;
     }
   }
-  return {keys,favorites,wishHistory,cardWishes,pending,draws:Number.isSafeInteger(raw.draws)&&raw.draws>=0?raw.draws:0,sound:raw.sound!==false,guideSeen:raw.guideSeen===true,drama,packs,currentPack,market,gifted,pastLives,nameOverrides,freeUsed,giftDay,trophy,level,parked,baseLimited:true,chests:Number.isSafeInteger(raw.chests)&&raw.chests>=0?raw.chests:0,pity:readPity(raw.pity,.8,keys),pitySR:readPity(raw.pitySR,.5,keys),urPity};
+  return {keys,favorites,wishHistory,cardWishes,pending,draws:Number.isSafeInteger(raw.draws)&&raw.draws>=0?raw.draws:0,sound:raw.sound!==false,guideSeen:raw.guideSeen===true,drama,packs,currentPack,market,gifted,pastLives,nameOverrides,freeUsed,giftDay,giftSendDay,trophy,level,parked,baseLimited:true,chests:Number.isSafeInteger(raw.chests)&&raw.chests>=0?raw.chests:0,pity:readPity(raw.pity,.8,keys),pitySR:readPity(raw.pitySR,.5,keys),urPity};
 }
 function load(){
   try{
@@ -8357,7 +8356,7 @@ function langReady(code){return code==='zh'||!!I18N[code]?.ready;}
 async function loadLanguage(code){
   async function loadPack(locale){
     if(langReady(locale))return;
-    const {default:install}=await import('./languages/'+locale+'.js?v=20261204-claimall');
+    const {default:install}=await import('./languages/'+locale+'.js?v=20261204-gifts1');
     const patches=I18N[locale];
     install(I18N,i18nWishes,WISH_CALLS);
     Object.assign(I18N[locale].words,patches.words);
@@ -10648,7 +10647,7 @@ function renderPerson(p,source,animate=false,cue=null){
   paintBatchStop();
   card.inert=batchOpening;
   byId('favoriteButton').disabled=batchOpening;
-  byId('shareRow').hidden=source!=='binder'||isNamesakeCard(personKey(p));
+  byId('shareRow').hidden=batchOpening||!save.keys.includes(personKey(p));
   favoriteState();counters();show('result');
   fitCardText();
   if(!batchOpening)byId('personName').focus({preventScroll:true});
@@ -11486,8 +11485,8 @@ function prepareCardBackArt(){
   if(cardBackArtStarted)return;
   cardBackArtStarted=true;
   const texture=document.createElement('canvas');
-  texture.width=mobileRender?480:1440;
-  texture.height=texture.width*2;
+  texture.width=1440;
+  texture.height=2880;
   drawCardBack(texture);
   texture.toBlob(blob=>{
     if(!blob){cardBackArtStarted=false;return;}
@@ -12080,95 +12079,110 @@ function readGiftPicture(image){
   }
   return null;
 }
-// ---- share ----
+// ---- send a copy of an owned card by link ----
+const GIFT_SEND_LIMIT=10;
+function giftSendToday(){
+  const day=dayKey();
+  if(save.giftSendDay?.day!==day)save.giftSendDay={day,keys:[]};
+  return save.giftSendDay;
+}
+function giftSendQuota(){
+  return `今日已赠送 ${giftSendToday().keys.length} / ${GIFT_SEND_LIMIT} 张卡`;
+}
+function createGiftLink(key){
+  if(!save.keys.includes(key))throw new Error('请先收录这张卡');
+  const today=giftSendToday(),already=today.keys.includes(key);
+  if(!already&&today.keys.length>=GIFT_SEND_LIMIT)throw new Error('今日已送满 10 张卡，明天再来吧');
+  const person=loadCollectedPerson(key),url=new URL('https://otter-garden.cn/games/');
+  const params=new URLSearchParams({gift:giftSeal.encode(person.id,person.age,save.cardWishes[key]??0)});
+  if(save.nameOverrides[key])params.set('name',save.nameOverrides[key]);
+  if(save.pastLives[key])params.set('past',save.pastLives[key]);
+  url.hash=params.toString();
+  if(!already){
+    today.keys.push(key);storeSave();
+    if(storageIssue){today.keys.pop();throw new Error('无法保存赠卡次数，请检查浏览器存储后重试');}
+    trophyBump('shares');
+  }
+  return url.href;
+}
 const shareButton=byId('shareButton');
-shareButton.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="3.5" width="11" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 7.5v11a2 2 0 0 0 2 2h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>分享</span>`;
-let sharePicture=null;
+shareButton.innerHTML=`${icon('mail')}<span>赠送卡片</span>`;
+let shareCardKey=null;
 shareButton.addEventListener('click',()=>{
   if(!viewed)return;
-  const key=personKey(viewed);
-  if(isNamesakeCard(key))return;
-  if(isGifted(key)){openDialog('分享','<p>只能分享自己打开卡包获得的卡片</p>');return;}
-  const code=giftSeal.encode(viewed.id,viewed.age,save.cardWishes[key]??0);
-  sharePicture=giftPicture(viewed,code,byId('personName').textContent);
-  openDialog('分享',`<p class="share-sub">让其他人也拥有这张卡！</p><img class="share-picture" alt="" src="${sharePicture.toDataURL('image/png')}"><p class="share-code">${code}</p><div class="share-actions"><button type="button" class="claim" data-share="save">保存图片</button><button type="button" class="claim" data-share="copy" data-code="${code}">复制代码</button></div><p class="share-note">分享不会使你失去这张卡，其他人可以通过首页的礼物入口领取</p>`);
-  trophyBump('shares');
+  shareCardKey=personKey(viewed);
+  const today=giftSendToday(),full=today.keys.length>=GIFT_SEND_LIMIT&&!today.keys.includes(shareCardKey);
+  openDialog('赠送卡片',`<p class="gift-lead">将「${safe(nameOf(viewed))}」送给好友</p><p>好友领取后，你的原卡仍会保留。</p><p class="gift-quota" id="giftSendQuota">${giftSendQuota()}</p><div class="share-actions"><button type="button" class="claim" data-share="link" ${full?'disabled':''}>复制赠卡链接</button></div><textarea class="gift-input gift-link" id="giftShareLink" rows="3" readonly aria-label="赠卡链接" hidden></textarea><p class="gift-message" id="giftShareMessage" role="status">${full?'今日已送满 10 张卡，明天再来吧':'每天最多赠送 10 张卡，同一张重复复制不占次数。'}</p><p class="share-note">把链接发给好友，对方打开后确认领取。每日次数按当前浏览器的日期和存档记录。</p>`);
 });
+async function copyGiftLink(button){
+  const field=byId('giftShareLink'),message=byId('giftShareMessage'),quota=byId('giftSendQuota');
+  let link;
+  try{link=createGiftLink(shareCardKey);}catch(error){message.textContent=error.message;return;}
+  field.value=link;field.hidden=false;quota.textContent=giftSendQuota();
+  button.disabled=true;
+  const copied=await copyText(link);
+  button.disabled=false;
+  button.textContent=copied?'再次复制链接':'重试复制';
+  message.textContent=copied?'链接已复制，发给好友即可领取。':'未能自动复制，请长按上方链接复制。';
+  if(!copied){field.focus();field.select();}
+}
+function readGiftLink(text){
+  let code=String(text).trim(),name='',past='';
+  if(/^https?:\/\//i.test(code)){
+    try{
+      const params=new URLSearchParams(new URL(code).hash.slice(1));
+      code=params.get('gift')??'';
+      name=(params.get('name')??'').slice(0,20);
+      past=(params.get('past')??'').slice(0,20);
+    }catch{return null;}
+  }
+  const card=giftSeal.decode(code);
+  return card?{...card,name,past}:null;
+}
+function openGiftFromLocation(){
+  if(!new URLSearchParams(location.hash.slice(1)).has('gift'))return;
+  openGift();
+  redeemGift(location.href);
+}
 async function copyText(text){
   try{await navigator.clipboard.writeText(text);return true;}catch{}
   const area=document.createElement('textarea');area.value=text;area.style.cssText='position:fixed;opacity:0';dialog.appendChild(area);area.select();
   let ok=false;try{ok=document.execCommand('copy');}catch{}area.remove();return ok;
 }
-// Inside Claude the page is sandboxed and may only save through the host; elsewhere the share sheet or a plain download works.
-let hostDownloads=null;
-try{window.claude?.use?.('downloads').then(d=>{hostDownloads=d;},()=>{});}catch{}
-function savePicture(canvas,button){
-  const failed=()=>{button.textContent='长按图片保存';};
-  canvas.toBlob(async blob=>{
-    if(hostDownloads){
-      for(const data of [blob,canvas.toDataURL('image/png')]){try{await hostDownloads.save({filename:'card.png',data});return;}catch(e){if(/declin|cancel|abort/i.test(String(e?.code??e?.name??e?.message)))return;}}
-    }
-    const file=new File([blob],'card.png',{type:'image/png'});
-    try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return;}}catch(e){if(e?.name==='AbortError')return;}
-    if(hostDownloads||window.self!==window.top){failed();return;} // a sandboxed frame silently drops plain downloads
-    try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='card.png';dialog.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}catch{failed();}
-  },'image/png');
-}
 // ---- gift ----
-const GIFT_DAILY_LIMIT=3;
-for(const [locale,[quota,limit]] of Object.entries({
-  en:['Gifts claimed today: $1 / $2','Daily gift limit reached'],
-  ja:['今日受け取ったギフト：$1 / $2','今日のギフト受け取り上限に達しました'],
-  ko:['오늘 받은 선물: $1 / $2','오늘 받을 수 있는 선물을 모두 받았습니다'],
-  es:['Regalos recibidos hoy: $1 / $2','Has alcanzado el límite diario de regalos'],
-  pt:['Presentes resgatados hoje: $1 / $2','Você atingiu o limite diário de presentes'],
-  fr:['Cadeaux reçus aujourd’hui : $1 / $2','Limite quotidienne de cadeaux atteinte'],
-  de:['Heute erhaltene Geschenke: $1 / $2','Tägliches Geschenkelimit erreicht'],
-  it:['Regali riscattati oggi: $1 / $2','Limite giornaliero di regali raggiunto'],
-  ru:['Подарков получено сегодня: $1 / $2','Достигнут дневной лимит подарков'],
-  ar:['الهدايا المستلمة اليوم: $1 / $2','بلغت الحد اليومي للهدايا'],
-  hi:['आज लिए गए उपहार: $1 / $2','आज के उपहारों की सीमा पूरी हो गई'],
-  id:['Hadiah yang diklaim hari ini: $1 / $2','Batas hadiah harian tercapai'],
-  tr:['Bugün alınan hediyeler: $1 / $2','Günlük hediye sınırına ulaşıldı'],
-  vi:['Quà đã nhận hôm nay: $1 / $2','Đã đạt giới hạn nhận quà hôm nay'],
-  th:['ของขวัญที่รับวันนี้: $1 / $2','ถึงขีดจำกัดการรับของขวัญวันนี้แล้ว'],
-})){
-  I18N[locale].pats.giftQuota=quota;
-  I18N[locale].words['今日礼物已领完']=limit;
-}
 const giftToday=()=>{const day=dayKey();if(save.giftDay?.day!==day)save.giftDay={day,count:0};return save.giftDay;};
-const giftQuota=today=>`今日已领取 ${Math.min(today.count,GIFT_DAILY_LIMIT)} / ${GIFT_DAILY_LIMIT} 份礼物`;
+const giftQuota=today=>`今日已领取 ${today.count} 份礼物`;
 let giftPending=null;
 function openGift(){
   giftPending=null;
-  openDialog('礼物',`<p class="gift-lead">领取其他人分享给你的卡！</p><textarea class="gift-input" id="giftInput" rows="2" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="粘贴代码"></textarea><div class="share-actions"><button type="button" class="claim" data-gift="photo">从相册导入</button><button type="button" class="claim" data-gift="claim">领取</button></div><p class="gift-quota" id="giftQuota">${giftQuota(giftToday())}</p><p class="gift-message" id="giftMessage" role="status"></p><input type="file" id="giftFile" accept="image/*" hidden>`);
+  openDialog('礼物',`<p class="gift-lead">领取其他人分享给你的卡！</p><textarea class="gift-input" id="giftInput" rows="2" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="粘贴赠卡链接或原版代码" aria-label="赠卡链接或代码"></textarea><div class="share-actions"><button type="button" class="claim" data-gift="photo">从相册导入</button><button type="button" class="claim" data-gift="claim">领取</button></div><p class="gift-quota" id="giftQuota">${giftQuota(giftToday())}</p><p class="gift-message" id="giftMessage" role="status"></p><input type="file" id="giftFile" accept="image/*" hidden>`);
 }
 function redeemGift(text){
   const say=t=>{byId('giftMessage').textContent=t;};
   const today=giftToday();
   byId('giftQuota').textContent=giftQuota(today);
-  if(today.count>=GIFT_DAILY_LIMIT){say('今日礼物已领完');return;}
-  const card=giftSeal.decode(text);
+  const card=readGiftLink(text);
   let identity=null;try{identity=card&&identityOf(card.id);}catch{}
   if(!identity||card.age>identity.maxAge){say('无法识别');return;}
   const key=card.id+':'+card.age;
   if(save.keys.includes(key)){say('已拥有这张卡');return;}
-  const person=applyWish(loadPerson(key),card.wish);
-  giftPending={key,wish:card.wish,code:giftSeal.encode(card.id,card.age,card.wish)};
+  const base=applyWish(loadPerson(key),card.wish),person=card.name&&!base.historical?{...base,name:card.name}:base;
+  giftPending={key,wish:card.wish,name:card.name,past:card.past,code:giftSeal.encode(card.id,card.age,card.wish)};
   sfx('flip');
-  openDialog('礼物',`<img class="share-picture" alt="" src="${giftPicture(person,giftPending.code).toDataURL('image/png')}"><div class="share-actions"><button type="button" class="claim" data-gift="confirm">确认领取</button></div><p class="gift-quota">${giftQuota(today)}</p><p class="gift-message" id="giftMessage" role="status"></p>`);
+  openDialog('礼物',`<p class="gift-lead">好友赠送了「${safe(nameOf(person))}」</p><img class="share-picture" alt="赠送的卡片" src="${giftPicture(person,giftPending.code).toDataURL('image/png')}"><div class="share-actions"><button type="button" class="claim" data-gift="confirm">确认领取</button></div><p class="gift-quota">${giftQuota(today)}</p><p class="gift-message" id="giftMessage" role="status"></p>`);
 }
 function confirmGift(button){
   const pending=giftPending;if(!pending||button.disabled)return;
   const today=giftToday();
   button.disabled=true;
-  if(today.count>=GIFT_DAILY_LIMIT){byId('giftMessage').textContent='今日礼物已领完';return;}
   giftPending=null;
-  const {key,wish}=pending;
+  const {key,wish,name,past}=pending;
   if(save.keys.includes(key)){byId('giftMessage').textContent='已拥有这张卡';return;}
   const base=loadPerson(key),person=applyWish(base,wish);
   save.keys.push(key);
   if(wish&&wish!==base.wishId)save.cardWishes[key]=wish;
+  if(name&&!base.historical)save.nameOverrides[key]=name;
+  if(past)save.pastLives[key]=past;
   (save.gifted??=[]).push(key);
   today.count++;save.trophy.n.gifts=(save.trophy.n.gifts??0)+1;addCharge([person.tier]);
   storeSave();counters();
@@ -12179,13 +12193,11 @@ function confirmGift(button){
 byId('giftButton').addEventListener('click',()=>{sfx('nav');openGift();});
 dialog.addEventListener('click',event=>{
   const share=event.target.closest('[data-share]'),gift=event.target.closest('[data-gift]');
-  if(share?.dataset.share==='copy')copyText(share.dataset.code).then(ok=>{share.textContent=ok?'已复制':'复制失败';});
-  if(share?.dataset.share==='save'&&sharePicture)savePicture(sharePicture,share);
+  if(share?.dataset.share==='link'&&!share.disabled)copyGiftLink(share);
   if(gift?.dataset.gift==='claim')redeemGift(byId('giftInput').value);
   if(gift?.dataset.gift==='photo'){
     const today=giftToday();
     byId('giftQuota').textContent=giftQuota(today);
-    if(today.count>=GIFT_DAILY_LIMIT){byId('giftMessage').textContent='今日礼物已领完';return;}
     byId('giftFile').click();
   }
   if(gift?.dataset.gift==='confirm')confirmGift(gift);
@@ -12221,10 +12233,10 @@ let fastTrophyItems=[],fastTrophyRunning=false,trophyUpgradePending=false,trophy
 const cellTimers=new Map();
 function clearTint(cell){clearTimeout(cellTimers.get(cell));cellTimers.delete(cell);cell.style.background='';cell.classList.remove('tint','ur');}
 const paintCell=(cell,tier)=>{cell.classList.toggle('ur',tier===4);cell.style.background=tier===4?'':EXP_FILL[tier];}; // rainbow cells take the UR look from the stylesheet
-// the market opens at level 2 and gifts at level 3
+// Gifts are available from the start so friends can exchange cards directly.
 function renderDock(){
   let changed=!renderDock.ready;
-  const shown=[['marketButton',2],['giftButton',3]].map(([id,need])=>{const el=byId(id),open=levelShown.lv>=need;if(el.hidden===open){changed=true;if(open&&renderDock.ready)el.classList.add('unlock');el.hidden=!open;}return open;});
+  const shown=[['marketButton',2],['giftButton',1]].map(([id,need])=>{const el=byId(id),open=levelShown.lv>=need;if(el.hidden===open){changed=true;if(open&&renderDock.ready)el.classList.add('unlock');el.hidden=!open;}return open;});
   if(changed){document.querySelector('.home-entries').style.gridTemplateColumns=`repeat(${3+Number(shown[0])},1fr)`;renderDock.ready=true;
     if(typeof fitDock==='function')requestAnimationFrame(fitDock);}
 
@@ -13238,7 +13250,7 @@ setLang(initialLang,false);paintLangButton();
 initAuthorNote();
 fitTitle();
 fitDock();
-if(!mobileRender)window.requestIdleCallback?.(prepareCardBackArt);
+window.requestIdleCallback?.(prepareCardBackArt);
 
 /* ===== MOD v2 hook: see src/hook.js (injected, original logic untouched) ===== */
 /* ===== 100bcards MOD v2 — injected hook =====
@@ -13530,5 +13542,7 @@ window.__bcards = {
 };
 
 /* ===== end MOD v2 hook ===== */
+window.addEventListener('hashchange',openGiftFromLocation);
+openGiftFromLocation();
 
 })();
