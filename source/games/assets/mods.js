@@ -718,7 +718,7 @@ window.__bcardsModsReady = window.__bcardsReady.then(function(){
       if(h1) h1.insertAdjacentHTML('afterend', '<span class="arc-seal">人类档案馆</span>');
     }
     var packWrap = document.getElementById('packWrap');
-    if(packWrap && !document.getElementById('arcPackFallback')){
+    if(packWrap && !document.getElementById('arcPackFallback') && !packWrap.querySelector('.pack-fallback')){
       var fb = document.createElement('div');
       fb.className = 'arc-pack-fallback'; fb.id = 'arcPackFallback';
       fb.innerHTML = '<div>基础包</div><small>调档袋 · 若卡包未画出，点开包仍可抽卡</small>';
@@ -978,6 +978,7 @@ window.__bcardsModsReady = window.__bcardsReady.then(function(){
     });
     /* home info strip: sync every second so original-side changes
        (draws, level-ups via the game UI) are reflected without hooks */
+    updateArcStrip();
     setInterval(updateArcStrip, 1000);
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);

@@ -2,13 +2,14 @@
 Promise.all([window.__bcardsReady, window.__bcardsModsReady]).then(() => {
   if (!window.__bcards) throw new Error('Game script did not load');
   document.getElementById('game-loading').remove();
+  if (document.documentElement.classList.contains('mobile-game')) return;
 
   // System fonts make the first game screen usable immediately. Load the
   // original fonts after startup and repaint the canvas artwork when ready.
   setTimeout(() => {
     const fonts = document.createElement('link');
     fonts.rel = 'stylesheet';
-    fonts.href = '/games/assets/fonts.css?v=20261204-fast1';
+    fonts.href = '/games/assets/fonts.css?v=20261204-mobile2';
     fonts.onload = () => Promise.all([
       document.fonts.load('400 16px Archive', '人类档案馆'),
       document.fonts.load('750 16px Archive', '1000亿分之一')

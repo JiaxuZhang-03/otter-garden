@@ -6926,13 +6926,15 @@ void main(){
   gl_FragColor=vec4(col*uAlpha,uAlpha);
 }`;
 // Bounded rendering caches and mobile GPU budget; no changes to card or reward generation.
-const mobileRender=matchMedia('(pointer:coarse)').matches||/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const limitedRender=mobileRender&&(olderEngine||(navigator.deviceMemory>0&&navigator.deviceMemory<=4));
+const mobileRender=matchMedia('(pointer:coarse), (max-width:600px)').matches||/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+document.documentElement.classList.toggle('mobile-game',mobileRender);
+const limitedRender=mobileRender;
 const renderDpr=()=>Math.min(devicePixelRatio||1,mobileRender?1.25:2,Math.sqrt((mobileRender?1100000:3500000)/Math.max(1,innerWidth*innerHeight)));
 function cachePut(map,key,value,limit,dispose){if(map.has(key))map.delete(key);map.set(key,value);while(map.size>limit){const k=map.keys().next().value;const old=map.get(k);map.delete(k);if(dispose)dispose(old);}return value;}
 function cacheGet(map,key){if(!map.has(key))return undefined;const v=map.get(key);map.delete(key);map.set(key,v);return v;}
 const pack3d={packKey:'base:1',ok:false,gl:null,face:0,spin:1,fly:0,flyStart:0,glow:[.5,.55,.8],last:0,raf:0,count:0};
 function initPack3d(){
+  if(mobileRender)return false;
   const canvas=byId('pack3d');
   try{
     const gl=canvas.getContext('webgl',{failIfMajorPerformanceCaveat:true,alpha:true,antialias:true,premultipliedAlpha:true});
@@ -7222,6 +7224,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&miniPack.
    starting from exactly the pose it had and ending on exactly the pose it will have, so the hand-off is invisible. */
 const swap3d={layers:null,busy:false};
 function swapLayer(forChest=false){
+  if(mobileRender)return null;
   const canvas=document.createElement('canvas');canvas.className='swap-layer';canvas.hidden=true;document.body.appendChild(canvas);
   const gl=canvas.getContext('webgl',{failIfMajorPerformanceCaveat:true,alpha:true,antialias:true,premultipliedAlpha:true});
   if(!gl){canvas.remove();return null;}
@@ -8354,7 +8357,7 @@ function langReady(code){return code==='zh'||!!I18N[code]?.ready;}
 async function loadLanguage(code){
   async function loadPack(locale){
     if(langReady(locale))return;
-    const {default:install}=await import('./languages/'+locale+'.js?v=20261204-fast1');
+    const {default:install}=await import('./languages/'+locale+'.js?v=20261204-mobile2');
     const patches=I18N[locale];
     install(I18N,i18nWishes,WISH_CALLS);
     Object.assign(I18N[locale].words,patches.words);
@@ -11483,8 +11486,8 @@ function prepareCardBackArt(){
   if(cardBackArtStarted)return;
   cardBackArtStarted=true;
   const texture=document.createElement('canvas');
-  texture.width=1440;
-  texture.height=2880;
+  texture.width=mobileRender?480:1440;
+  texture.height=texture.width*2;
   drawCardBack(texture);
   texture.toBlob(blob=>{
     if(!blob){cardBackArtStarted=false;return;}
@@ -13216,7 +13219,7 @@ setLang(initialLang,false);paintLangButton();
 initAuthorNote();
 fitTitle();
 fitDock();
-window.requestIdleCallback?.(prepareCardBackArt);
+if(!mobileRender)window.requestIdleCallback?.(prepareCardBackArt);
 
 /* ===== MOD v2 hook: see src/hook.js (injected, original logic untouched) ===== */
 /* ===== 100bcards MOD v2 — injected hook =====

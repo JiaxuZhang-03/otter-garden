@@ -31,7 +31,7 @@ const about = fs.readFileSync(path.join(publicDir, 'about', 'index.html'), 'utf8
 const gameFiles = [
   'games/index.html', 'games/100b/index.html',
   'games/assets/game.js', 'games/assets/mods.js', 'games/assets/boot.js',
-  'games/assets/fonts.css',
+  'games/assets/fonts.css', 'games/assets/mobile.css',
   'games/assets/styles.css', 'games/assets/mods.css', 'games/assets/overrides.css',
   'games/assets/fonts/archive-400.woff', 'games/assets/fonts/archive-750.woff',
   ...['en', 'ja', 'ko', 'es', 'pt', 'fr', 'de', 'it', 'ru', 'ar', 'hi', 'id', 'tr', 'vi', 'th']
