@@ -6,6 +6,8 @@ const path = require('node:path');
 const publicDir = path.join(__dirname, '..', 'public');
 const requiredFiles = [
   'index.html',
+  'games/index.html',
+  'games/100b/index.html',
   'about/index.html',
   'archives/index.html',
   'search.xml',
@@ -26,6 +28,19 @@ for (const file of requiredFiles) {
 
 const home = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
 const about = fs.readFileSync(path.join(publicDir, 'about', 'index.html'), 'utf8');
+const gameSource = fs.readFileSync(path.join(__dirname, '..', 'source/games/100b/index.html'));
+const gameOutput = fs.readFileSync(path.join(publicDir, 'games/100b/index.html'));
+if (!gameSource.equals(gameOutput)) {
+  throw new Error('Hexo must copy the standalone game without rendering it.');
+}
+if (!home.includes('href="/games/"') || !home.includes('fa-gamepad')) {
+  throw new Error('Homepage is missing the games navigation entry.');
+}
+const gamesEntry = fs.readFileSync(path.join(publicDir, 'games/index.html'), 'utf8');
+if (!gamesEntry.includes('url=./100b/') || !gamesEntry.includes('href="./100b/"')) {
+  throw new Error('Games entry must link and redirect to the standalone game.');
+}
+
 for (const marker of [
   'trm-app-frame',
   'trm-banner',

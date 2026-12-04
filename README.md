@@ -113,3 +113,12 @@ _config.async.yml              Async 配置
 .github/workflows/             自动部署
 tools/verify-build.js          构建验证
 ```
+
+## 网页游戏
+
+顶部导航的“游戏”进入 `/games/`，随后打开 `/games/100b/`。
+游戏静态页面放在 `source/games/100b/index.html`，`skip_render` 中的 `games/**` 让 Hexo 原样复制游戏，避免博客主题包装或改写内嵌脚本。
+
+镜像于 2026-12-04 保存自 https://100bcards.mhnya.com/，保留原游戏、修改器、字体许可和署名，移除了原站统计及 Cloudflare 注入脚本。
+存档使用当前浏览器和域名的 localStorage；从 localhost 迁移到正式域名时，使用游戏内的导出／导入存档功能。
+随现有 GitHub Pages 工作流发布，不需要 Cloudflare 或新增后端。

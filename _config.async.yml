@@ -37,6 +37,9 @@ top_bars:
       - title: 工程实践
         icon: fas fa-tools
         url: /categories/工程实践/
+  - title: 游戏
+    icon: fas fa-gamepad
+    url: /games/
   - title: 关于
     icon: far fa-user
     url: /about/
