@@ -1,0 +1,84 @@
+
+/* ===== 100bcards MOD v2 — modifier panel styles (added) =====
+   Direction C "The Human Archive": the drawer stays deep navy (it is a
+   tool, not an archive), paper/ink/gold only inside it. All colors are
+   literals (this sheet loads before arc-style, so it must stand alone). */
+#modBtn{position:fixed;right:12px;top:12px;z-index:9999;width:44px;min-width:0;height:44px;border-radius:50%;border:0;font-size:19px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;font-weight:750;letter-spacing:0;text-indent:0;color:#f8f1e1;background:#211b33;box-shadow:inset 0 0 0 1px #d9b97a66,inset 0 1px 0 #ffffff26,0 6px 12px -8px #1d1830;cursor:pointer;transition:transform .15s ease-out}
+#modBtn:active{transform:scale(.96)}
+/* ===== dropdown menu: one small button fixed on the page; the other
+    actions live in a collapsible menu below it ===== */
+#modMenu{position:fixed;right:12px;top:64px;z-index:9999;width:min(240px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px}
+#modMenu[hidden]{display:none}
+#modMenu button{width:100%;height:44px;border-radius:22px;border:1px solid #d9b97a66;font-size:14px;font-weight:750;letter-spacing:0;text-indent:0;cursor:pointer;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;transition:transform .15s ease-out}
+#modMenu button:active{transform:scale(.97)}
+#modMenuPanelBtn{background:#211b33;color:#f8f1e1}
+#modOpenAllBtn.mod-busy{background:#8c2f26 !important;color:#fbf7ee !important}
+#modClaimBtn{background:#211b33;color:#f8f1e1}
+#modChestBtn{background:#211b33;color:#f8f1e1}
+#modChestBtn:disabled{opacity:.45;cursor:default}
+/* ===== panel: deep navy tool drawer, three zones (状态 / 抽卡 / 资源) ===== */
+#modPanel{position:fixed;right:12px;top:64px;z-index:9999;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 70px);max-height:calc(100svh - 70px);overflow-y:auto;overscroll-behavior:contain;background:#12122b;color:#f2eadb;border:1px solid #d9b97a66;border-radius:16px;box-shadow:0 18px 40px -12px #000c;padding:14px;font-family:var(--sans);font-size:14px;line-height:1.6}
+#modPanel:not([hidden]){animation:mod-panel-in .35s ease-out}
+#modPanel[hidden]{display:none}
+#modPanel h2{margin:0 0 4px;font-size:15px;letter-spacing:0}
+#modPanel h3{margin:0;font-size:13px;letter-spacing:0;color:#b8b0c8}
+#modPanel .mod-note{color:#b8b0c8;font-size:12px}
+.mod-zone{margin-top:24px}
+.mod-zone:first-of-type{margin-top:10px}
+.mod-zone-title{font-size:12px;font-weight:700;color:#dcbd84;letter-spacing:0;margin-bottom:4px}
+.mod-row{margin:8px 0}
+/* ===== status: three number cards + two lines ===== */
+.mod-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.mod-stat{background:#0006;border:1px solid #ffffff1c;border-radius:12px;padding:10px 6px;text-align:center}
+.mod-stat-line{font-size:13px;color:#b8b0c8}
+/* inline-block (not block): a block <b> inserts a line break in innerText
+   between "等级 " and "1", which would break the '等级 1' substring that
+   tests/verify_pw.py asserts; inline-block keeps the big number on the
+   same rendered line */
+.mod-stat-line b{display:inline-block;font-size:20px;color:#f2eadb;font-variant-numeric:tabular-nums}
+.mod-stat-sub{font-size:11px;color:#b8b0c8}
+.mod-market-line,.mod-force-line{font-size:12px;color:#b8b0c8;margin-top:6px}
+/* ===== one-click grid open: packs laid out as a grid, torn one by one,
+    each card replaces its pack in the same cell ===== */
+#modGridOverlay{position:fixed;inset:0;z-index:10000;background:#12122b;display:flex;flex-direction:column;padding:14px;font-family:var(--sans);color:#f2eadb;overflow:hidden}
+#modGridOverlay[hidden]{display:none}
+#modGridHead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+#modGridTitle{font-size:15px;font-weight:750;letter-spacing:0;flex:1;min-width:120px}
+#modGridProg{font-size:12px;color:#b8b0c8}
+#modGridStop,#modGridClose{height:44px;padding:0 14px;border-radius:22px;border:1px solid #d9b97a66;background:#211b33;color:#f2eadb;font-size:14px;font-weight:750;cursor:pointer}
+#modGridNext{height:44px;padding:0 14px;border-radius:22px;border:0;background:#dcbd84;color:#221b25;font-size:14px;font-weight:750;cursor:pointer}
+#modGrid{flex:1;min-height:0;overflow-y:auto;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));align-content:start}
+#modGrid .mod-cell{min-height:120px;border-radius:14px;border:1px solid #d9b97a66;background:#fbf7ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;text-align:center;transition:transform .3s ease,opacity .3s ease}
+#modGrid .mod-cell .mod-pack-name{font-size:13px;font-weight:750;color:#221b25}
+#modGrid .mod-cell .mod-pack-sub{font-size:11px;color:#5c5460}
+#modGrid .mod-cell.mod-tearing{transform:scale(.96);opacity:.6}
+#modGrid .mod-cell.mod-revealed{background:#efe6d2}
+#modGrid .mod-cell .mod-mini{width:100%;border-radius:8px;padding:4px 6px;background:#fbf7ee;color:#221b25;font-size:13px;line-height:1.4}
+#modGrid .mod-cell .mod-mini .mod-mini-name{font-weight:700;word-break:break-word}
+#modGrid .mod-cell .mod-mini.mod-tier-0{border:2px solid #6a6256}
+#modGrid .mod-cell .mod-mini.mod-tier-1{border:2px solid #4a6b8a}
+#modGrid .mod-cell .mod-mini.mod-tier-2{border:2px solid #7a5a78}
+#modGrid .mod-cell .mod-mini.mod-tier-3{border:2px solid #96672c}
+#modGrid .mod-cell .mod-mini.mod-tier-4{border:2px solid #8c2f26;box-shadow:0 -3px 0 #dcbd84}
+#modGridFoot{margin-top:10px;font-size:12px;color:#b8b0c8;white-space:pre-wrap;word-break:break-word;max-height:30vh;overflow-y:auto}
+/* ===== panel controls: 44px touch targets, 16px inputs (no iOS zoom) ===== */
+#modPanel select,#modPanel input{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid #d9b97a66;background:#12122b;color:#f2eadb;padding:0 10px;font-family:var(--sans);font-size:16px}
+#modPanel select,#modPanel input{font-size:16px}
+#modPanel input::placeholder{color:#b8b0c8;opacity:1}
+#modPanel option{background:#12122b;color:#f2eadb}
+#modPanel .claim{width:auto;min-width:72px;height:44px;padding:0 12px;flex:0 0 auto;border-radius:12px;font-size:14px;letter-spacing:0;background:#fbf7ee;color:#221b25;border:1px solid #d8cdb4;cursor:pointer;transition:transform .15s ease-out}
+#modPanel .claim:active{transform:scale(.97)}
+/* primary actions: gold ground, ink text (overrides .claim / menu bg) */
+.mod-primary{background:#dcbd84 !important;color:#221b25 !important;border:0 !important}
+/* danger action: red outline on transparent */
+.mod-danger{color:#ff9a8a !important;border:1px solid #8c2f26 !important;background:none !important}
+#modPanel .mod-log{margin-top:10px;padding:8px 10px;border:1px solid #ffffff1c;border-radius:10px;background:#0006;white-space:pre-wrap;word-break:break-word;font-size:12px;min-height:44px}
+#modPanel .mod-close{float:right;background:none;border:0;color:#b8b0c8;font-size:20px;cursor:pointer;line-height:1}
+#modPanel .mod-force-on{color:#8fe07a;font-weight:700}
+/* ===== drawer motion: slide+fade in from the trigger point ===== */
+#modMenu:not([hidden]){animation:mod-panel-in .25s ease-out}
+@keyframes mod-panel-in{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  #modPanel:not([hidden]),#modMenu:not([hidden]){animation:none}
+}
+

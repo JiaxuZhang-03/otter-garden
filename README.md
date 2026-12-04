@@ -116,8 +116,9 @@ tools/verify-build.js          构建验证
 
 ## 网页游戏
 
-顶部导航的“游戏”进入 `/games/`，随后打开 `/games/100b/`。
-游戏静态页面放在 `source/games/100b/index.html`，`skip_render` 中的 `games/**` 让 Hexo 原样复制游戏，避免博客主题包装或改写内嵌脚本。
+顶部导航的“Games For Work”直接打开 `/games/`，无需自动跳转；`/games/100b/` 也保留同一游戏入口。
+两个入口页面使用 `source/games/assets/` 下的共享脚本、样式和字体。入口约 16 KB，字体不再内嵌在 HTML 中，首次加载时显示明确的等待状态。
+`skip_render` 中的 `games/**` 让 Hexo 原样复制页面和资源，避免博客主题包装或改写内嵌脚本。游戏逻辑和 localStorage 存档键保持原样。
 
 镜像于 2026-12-04 保存自 https://100bcards.mhnya.com/，保留原游戏、修改器、字体许可和署名，移除了原站统计及 Cloudflare 注入脚本。
 存档使用当前浏览器和域名的 localStorage；从 localhost 迁移到正式域名时，使用游戏内的导出／导入存档功能。

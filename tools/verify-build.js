@@ -28,17 +28,34 @@ for (const file of requiredFiles) {
 
 const home = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
 const about = fs.readFileSync(path.join(publicDir, 'about', 'index.html'), 'utf8');
-const gameSource = fs.readFileSync(path.join(__dirname, '..', 'source/games/100b/index.html'));
-const gameOutput = fs.readFileSync(path.join(publicDir, 'games/100b/index.html'));
-if (!gameSource.equals(gameOutput)) {
-  throw new Error('Hexo must copy the standalone game without rendering it.');
+const gameFiles = [
+  'games/index.html', 'games/100b/index.html',
+  'games/assets/game.js', 'games/assets/mods.js',
+  'games/assets/styles.css', 'games/assets/mods.css', 'games/assets/overrides.css',
+  'games/assets/fonts/archive-400.woff', 'games/assets/fonts/archive-750.woff'
+];
+for (const file of gameFiles) {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'source', file));
+  const output = fs.readFileSync(path.join(publicDir, file));
+  if (!source.equals(output)) {
+    throw new Error(`Hexo must copy game resources without rendering them: ${file}`);
+  }
 }
-if (!home.includes('href="/games/"') || !home.includes('fa-gamepad')) {
+if (!home.includes('href="/games/"') || !home.includes('fa-gamepad') || !home.includes('Games For Work')) {
   throw new Error('Homepage is missing the games navigation entry.');
 }
 const gamesEntry = fs.readFileSync(path.join(publicDir, 'games/index.html'), 'utf8');
-if (!gamesEntry.includes('url=./100b/') || !gamesEntry.includes('href="./100b/"')) {
-  throw new Error('Games entry must link and redirect to the standalone game.');
+const previousEntry = fs.readFileSync(path.join(publicDir, 'games/100b/index.html'), 'utf8');
+if (gamesEntry !== previousEntry || !gamesEntry.includes('id="pouch"') || /http-equiv=["']refresh["']/i.test(gamesEntry)) {
+  throw new Error('Both game URLs must serve the game directly, without a refresh redirect.');
+}
+if (Buffer.byteLength(gamesEntry) > 32768 || gamesEntry.includes('data:font/woff;base64,')) {
+  throw new Error('The mobile game entry must stay small and load fonts separately.');
+}
+for (const match of gamesEntry.matchAll(/(?:src|href)="(\/games\/assets\/[^"#?]+)"/g)) {
+  if (!fs.existsSync(path.join(publicDir, match[1]))) {
+    throw new Error(`Missing game asset: ${match[1]}`);
+  }
 }
 
 for (const marker of [

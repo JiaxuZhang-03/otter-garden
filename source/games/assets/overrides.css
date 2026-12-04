@@ -1,0 +1,690 @@
+
+/* ===== MOD v2 override: src/override.css (injected as 3rd point, original CSS untouched) ===== */
+/* Direction C — The Human Archive. Paper / ink / single seal-gold. No purple-blue
+   gradients, no gradient gold text, no sunburst, no tracking > .05em on Chinese labels. */
+/* Injected AFTER the original <style>, so equal-specificity rules here win. */
+
+/* 1. Tokens (new :root block; original :root untouched) */
+:root{
+  --arc-paper:#f5eee1;
+  --arc-paper-2:#efe6d2;
+  --arc-ink:#221b25;
+  --arc-ink-2:#5c5460;
+  --arc-gold:#96672c;
+  --arc-gold-soft:#dcbd84;
+  --arc-line:#d8cdb4;
+  --arc-card:#fbf7ee;
+  --arc-seal:#8c2f26;
+  --arc-navy:#211b33;
+  --arc-n:#6a6256;
+  --arc-r:#4a6b8a;
+  --arc-sr:#7a5a78;
+  --arc-ssr:#96672c;
+  --arc-ur:#8c2f26;
+}
+
+/* 2. Ground & home */
+body{background:var(--arc-paper);background-attachment:scroll}
+#sky{display:none}
+.halo,.orbit{display:none}
+.intro{padding-top:56px}
+h1{font-size:36px;font-weight:700;letter-spacing:-0.01em;color:var(--arc-ink);white-space:normal}
+h1 .number{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--arc-ink)}
+.tagline{font-size:15px;letter-spacing:.02em;text-indent:0;color:var(--arc-ink-2)}
+/* .level-row untouched: still hidden under body.fresh by the original rule */
+
+/* seal chip (step 2: mod.js appends it inside .intro) */
+.arc-seal{
+  display:inline-block;margin-left:8px;padding:2px 8px;
+  border:1.5px solid var(--arc-seal);border-radius:4px;
+  color:var(--arc-seal);font-size:12px;font-weight:700;
+  letter-spacing:.05em;vertical-align:middle;
+}
+
+/* pack fallback layer (step 2: mod.js inserts after #packWrap) */
+.arc-pack-fallback{
+  position:absolute;inset:0;z-index:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  background:var(--arc-card);border:1px solid var(--arc-line);border-radius:16px;
+  color:var(--arc-ink-2);font-size:14px;font-weight:700;
+}
+.arc-pack-fallback small{font-size:11px;font-weight:400;letter-spacing:.05em}
+/* .pack-wrap already position:relative in the original — no repeat needed */
+
+/* home info strip (step 2: mod.js injects after .stage) */
+.arc-home-strip{
+  width:100%;max-width:420px;margin:10px auto 0;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+}
+.arc-home-strip .arc-stat{
+  background:var(--arc-card);border:1px solid var(--arc-line);
+  border-radius:12px;padding:10px 6px;text-align:center;
+}
+.arc-home-strip .arc-stat b{
+  display:block;font-size:20px;font-weight:700;color:var(--arc-ink);
+  font-variant-numeric:tabular-nums;
+}
+.arc-home-strip .arc-stat span{font-size:12px;color:var(--arc-ink-2)}
+.arc-home-strip .arc-go-binder{
+  grid-column:1/-1;height:44px;border-radius:12px;
+  border:1px solid var(--arc-line);background:var(--arc-card);
+  color:var(--arc-ink);font-size:14px;font-weight:700;cursor:pointer;
+}
+
+/* 3. Bottom dock (P0: real fixed tab bar) */
+body.fresh .home-entries{visibility:visible}
+body.fresh .counter{visibility:visible}
+#sharedDock,.shared-dock{
+  position:fixed;left:0;right:0;bottom:0;z-index:60;
+  width:100%;max-width:520px;margin:0 auto;
+  padding:6px 12px calc(8px + env(safe-area-inset-bottom));
+  background:var(--arc-paper);border-top:1px solid var(--arc-line);
+}
+.shared-dock .home-entries,.home-entries{
+  position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:4px;width:100%;max-width:none;margin:0;
+}
+.shared-dock .entry,.entry{
+  min-width:0;height:52px;padding:6px 0 4px;
+  border:0;border-radius:12px;background:none;
+  color:var(--arc-ink-2);font-size:12px;font-weight:700;
+  letter-spacing:0;text-indent:0;
+}
+.shared-dock .entry .entry-icon,.entry-icon{
+  width:40px;height:40px;border-radius:12px;
+  background:var(--arc-card);border:1px solid var(--arc-line);box-shadow:none;
+}
+.entry-icon:after{display:none}
+.entry-icon svg{filter:none}
+.shared-dock .entry.selected,.entry.selected{
+  background:none;box-shadow:none;color:var(--arc-ink);
+  border-bottom:2px solid var(--arc-gold);border-radius:12px 12px 0 0;
+}
+.shared-dock .entry.selected .entry-icon{color:var(--arc-gold);transform:none}
+.shared-dock .entry.selected>span:last-child{transform:none}
+.shared-dock .home-foot,.home-foot{padding:6px 0 0}
+.home-foot .counter{font-size:12px;letter-spacing:.02em;color:var(--arc-ink-2)}
+.home-foot .counter strong{color:var(--arc-ink)}
+main{padding-bottom:132px}
+.binder,.market,.trophy{padding-bottom:24px}
+
+/* 4. Type scale & tracking */
+h2,.binder h2,.market h2{font-size:20px;font-weight:700;letter-spacing:-0.01em}
+.binder p{font-size:13px;letter-spacing:.02em;color:var(--arc-ink-2)}
+.market-timer{font-size:14px;letter-spacing:.02em;color:var(--arc-ink-2)}
+.market-timer b{font-variant-numeric:tabular-nums;color:var(--arc-ink)}
+.counter{letter-spacing:.02em}
+body{font-size:14px;line-height:1.6}
+.card-score,.lu-a,.lu-b,.goal-num,.pager span,.level-num{font-variant-numeric:tabular-nums}
+
+/* 5. Rarity convergence: edge + small chip + text only */
+.N{--rc:#6a6256;--rd:#57503f;--chip:#e4dccd;--chip-ink:#3d362c;--glow:#b9c4d8;--glow2:#eef2f8}
+.R{--rc:#4a6b8a;--rd:#33506b;--chip:#4a6b8a;--chip-ink:#f2eadb;--glow:#4a6b8a;--glow2:#d6e2ec}
+.SR{--rc:#7a5a78;--rd:#5c425a;--chip:#7a5a78;--chip-ink:#f2eadb;--glow:#7a5a78;--glow2:#e8dde8}
+.SSR{--rc:#96672c;--rd:#6e4a1e;--chip:#96672c;--chip-ink:#fbf7ee;--glow:#96672c;--glow2:#f2e2c4}
+.UR{--rc:#8c2f26;--rd:#5f1e18;--chip:#8c2f26;--chip-ink:#fbf7ee;--glow:#8c2f26;--glow2:#f2d8d2}
+.rarity-frame{--slab:#fbf7ee;--edge:#d8cdb4;--edge2:#b8ab8d}
+.rarity-frame.R{--slab:#fbf7ee;--edge:#4a6b8a;--edge2:#33506b}
+.rarity-frame.SR{--slab:#fbf7ee;--edge:#7a5a78;--edge2:#5c425a}
+.rarity-frame.SSR{--slab:#fbf7ee;--edge:#96672c;--edge2:#6e4a1e}
+.rarity-frame.UR{--slab:#fbf7ee;--edge:#8c2f26;--edge2:#96672c}
+.card.UR .card-inner:after,.card.SSR .card-inner:after{
+  background:linear-gradient(112deg,transparent 30%,#ffffff4d 43%,#ffffff14 50%,transparent 58%) no-repeat;
+  background-size:280% 100%;background-position:var(--mx) 0;
+}
+.card.UR .card-inner{border-top:3px solid var(--arc-gold)}
+.level-bar i.on.ur{background:var(--arc-gold-soft);animation:none}
+/* .card-grade untouched */
+
+/* 6. Binder */
+.binder-tabs{border:1px solid var(--arc-line);background:var(--arc-card)}
+.binder-tabs button{height:32px;letter-spacing:0;color:var(--arc-ink-2);font-size:13px}
+.binder-tabs button[aria-pressed=true]{background:var(--arc-gold);color:var(--arc-card);font-weight:700}
+.tier-filter button{
+  height:32px;letter-spacing:0;color:var(--arc-ink-2);font-size:13px;
+  background:var(--arc-card);border:1px solid var(--arc-line);border-radius:99px;
+}
+.tier-filter button[aria-pressed=true]{background:var(--arc-gold);color:var(--arc-card);font-weight:700}
+.binder-sort select{font-size:14px;color:var(--arc-ink)}
+.binder-card{
+  border-radius:12px;background:var(--arc-card);
+  box-shadow:0 1px 0 var(--arc-line),0 10px 18px -12px #2a1c1040;
+}
+.binder-card:before{display:none}
+.binder-portrait-meta{
+  position:static;display:flex;align-items:center;justify-content:space-between;
+  gap:8px;padding:8px 40px 0 12px;
+}
+.binder-portrait-meta .serial{
+  font-size:11px;letter-spacing:.02em;color:var(--arc-ink-2);
+  font-variant-numeric:tabular-nums;
+}
+.binder-portrait-meta .card-grade{font-size:10px}
+.binder-meta{
+  margin:6px 6px 0;padding:10px 40px 10px 12px;
+  border-radius:8px;background:var(--arc-card);
+  box-shadow:0 0 0 1px var(--arc-line);
+}
+.binder-meta strong{font-size:15px}
+.binder-meta small{font-size:12px;color:var(--arc-ink-2)}
+.binder-favorite{
+  right:12px;bottom:14px;background:var(--arc-card);
+  border:1px solid var(--arc-line);color:var(--arc-seal);
+}
+.pager button{width:44px;height:44px}
+
+/* 7. Market */
+.offer{
+  background:var(--arc-card);border:1px solid var(--arc-line);
+  border-top:3px solid var(--arc-gold-soft);border-radius:14px;
+  box-shadow:0 8px 18px -14px #2a1c1060;
+}
+.offer.free{
+  flex-direction:row;background:var(--arc-card);
+  border:1px solid var(--arc-line);border-top:3px solid var(--arc-gold);
+  box-shadow:0 8px 18px -14px #2a1c1060;
+}
+.offer-pack{animation:none;box-shadow:0 10px 14px -10px #2a1a3a40}
+.offer-shine{display:none}
+.offer-name{font-size:14px;letter-spacing:.02em}
+.offer-name span{letter-spacing:.02em}
+.claim{
+  height:44px;border-radius:12px;border:1px solid var(--arc-line);
+  background:var(--arc-card);color:var(--arc-ink);
+  font-size:13px;font-weight:700;letter-spacing:.02em;text-indent:0;box-shadow:none;
+}
+.offer.taken .claim{background:var(--arc-paper-2);color:var(--arc-ink-2);box-shadow:none}
+.market-bar .market-timer{font-size:14px;letter-spacing:.02em;color:var(--arc-ink-2)}
+/* red count badge: moved inside the tile's top-right corner, never on button edges */
+.entry-badge{top:2px;right:2px}
+
+/* 8. Level-up dialog & about dialog */
+.lu-rays{display:none}
+.level-splash{display:none}
+.lu-panel{
+  background:var(--arc-card);color:var(--arc-ink);
+  border:1px solid var(--arc-line);border-radius:16px;
+  box-shadow:0 24px 48px -20px #2a1c1080;
+}
+.lu-title{font-size:13px;letter-spacing:0;text-indent:0;color:var(--arc-ink-2)}
+.lu-old{color:var(--arc-ink-2)}
+.lu-new{
+  background:none;-webkit-background-clip:initial;background-clip:initial;
+  color:var(--arc-gold);filter:none;animation:none;
+}
+.lu-levels i{color:var(--arc-gold)}
+.lu-levels svg{color:var(--arc-gold);animation:none}
+.lu-row{background:var(--arc-paper);box-shadow:inset 0 0 0 1px var(--arc-line);animation:none}
+.lu-a{color:var(--arc-ink-2)}
+.lu-b{color:var(--arc-ink)}
+.lu-row.up .lu-b{color:var(--arc-gold)}
+.lu-row.up svg{color:var(--arc-gold)}
+.lu-ok{
+  height:48px;border-radius:12px;background:var(--arc-gold-soft);
+  color:var(--arc-ink);font-size:16px;font-weight:700;
+  letter-spacing:.02em;text-indent:0;box-shadow:none;
+}
+.lu-ok:after{display:none}
+.level-dialog{
+  background:#221b2566;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+}
+dialog{
+  background:var(--arc-card);color:var(--arc-ink);
+  border:1px solid var(--arc-line);border-radius:16px;
+  box-shadow:0 24px 48px -20px #2a1c1080;
+}
+dialog::backdrop{
+  background:#221b2573;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+}
+.dialog-head:after{background:var(--arc-line)}
+.dialog-head h2{letter-spacing:0}
+.dialog-body{color:var(--arc-ink-2)}
+.dialog-body b{color:var(--arc-gold);letter-spacing:0}
+
+/* 9. Primary button & motion */
+.primary{
+  height:52px;border-radius:14px;background:var(--arc-gold-soft);
+  color:var(--arc-ink);font-size:14px;font-weight:700;
+  letter-spacing:.02em;text-indent:0;box-shadow:0 2px 0 var(--arc-gold);
+}
+.primary:before{display:none}
+.primary .arrow{background:var(--arc-gold);color:var(--arc-card)}
+.primary .lead{color:var(--arc-gold)}
+.halo{animation:none}
+.orbit i,.orbit.second i{animation:none}
+.card-stage.SR .rays,.card-stage.SSR .rays,.card-stage.UR .rays{animation:none}
+.card-stage.SSR .aura,.card-stage.UR .aura{animation:none}
+.card-body{animation:none}
+.card.reveal .card-body{animation:reveal 1.05s cubic-bezier(.2,.75,.2,1) backwards}
+.goal-strip.ready{animation:none}
+.level-bar i.pop{animation:none}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{
+  outline:2px solid var(--arc-gold);outline-offset:2px;
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important}
+}
+/* ===== end MOD v2 override ===== */
+/* Patch A — Direction C "Human Archive" (paper/ink/single seal-gold).
+   Appended last: equal-specificity rules win by source order; 0 !important. */
+
+.home-entries,
+.shared-dock .home-entries {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.entry {
+  color: var(--arc-ink-2);
+}
+
+.shared-dock .entry.selected {
+  background: none;
+  box-shadow: none;
+  border-bottom: 2px solid var(--arc-gold);
+}
+
+.entry-icon {
+  background: var(--arc-card);
+  border: 1px solid var(--arc-line);
+  box-shadow: none;
+}
+
+.entry+.entry:before {
+  background: var(--arc-line);
+}
+
+.card.foil:not(.dissolve) .foil-skin {
+  background: var(--arc-card);
+  animation: none;
+}
+
+.card.dissolve .foil-skin {
+  background: var(--arc-card);
+  -webkit-mask: linear-gradient(180deg, transparent calc(var(--wipe) - 6%), #000 calc(var(--wipe) + 6%));
+  mask: linear-gradient(180deg, transparent calc(var(--wipe) - 6%), #000 calc(var(--wipe) + 6%));
+  animation: foil-flow 1.6s linear infinite, foil-wipe 1.3s linear forwards;
+}
+
+.card.foil .foil-skin:before,
+.card.foil .foil-skin i {
+  display: none;
+}
+
+.card-stage.UR .aura,
+.card-stage.lit.UR .aura {
+  background: radial-gradient(closest-side, #dcbd8466, transparent);
+  animation: none;
+}
+
+.card-stage.UR .rays,
+.card-stage.lit.UR .rays {
+  display: none;
+}
+
+.card.UR .card-score {
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: #96672c;
+  color: #96672c;
+  animation: none;
+}
+
+/* .home-entries / .shared-dock .home-entries: overrides v8 background:linear-gradient(180deg,#352c4e,#1c1630) + inset shadow + 20px pill border-radius. */
+/* .entry: overrides v8 color:#f3ead6. */
+/* .shared-dock .entry.selected: overrides v8 purple background:linear-gradient(180deg,#201a30,#514065) + inset shadow; gold bottom line restated here. */
+/* .entry-icon: overrides v8 color:#e6c27a / background:none; now paper var(--arc-card) + 1px var(--arc-line) border. */
+/* .entry+.entry:before: overrides v8 gold gradient divider linear-gradient(#d9b46a00,#d9b46a70,#d9b46a00); now solid var(--arc-line). */
+/* .card.foil:not(.dissolve) .foil-skin: overrides 115deg seven-colour rainbow linear-gradient(115deg,#ff3d7f,#ff9f0a,#ffd60a,#22d39a,#2f9bff,#a855f7,#ff3d7f) + foil-flow 1.6s. */
+/* .card.dissolve .foil-skin: keeps verbatim the original -webkit-mask/mask linear-gradient(180deg,transparent calc(var(--wipe) - 6%),#000 calc(var(--wipe) + 6%)) and animation:foil-flow 1.6s linear infinite,foil-wipe 1.3s linear forwards (1.3s tear wipe fully retained, @keyframes foil-wipe 0% --wipe:-6% to 100% --wipe:106%); only its base colour flattened. */
+/* .card.foil .foil-skin:before: overrides foil-glitter .9s steps(3); .card.foil .foil-skin i: overrides foil-sheen 1.3s. */
+/* .card-stage.UR .aura / .card-stage.lit.UR .aura: override conic rainbow conic-gradient(from var(--spin),#ff3d7f,#ffb300,#22d39a,#2f9bff,#a855f7,#ff3d7f) + spin/aura animations. */
+/* .card-stage.UR .rays / .card-stage.lit.UR .rays: override repeating-conic rainbow rays + rays-keep/spin; display:none (not just animation:none, because the .lit rule would otherwise override .card-stage .rays opacity:0). */
+/* .card.UR .card-score: overrides rainbow background:linear-gradient(110deg,#e11d74,#e07a00,#0f9d6e,#2563eb,#8b3df0,#e11d74) + holo-slide 2.6s; now single seal-gold #96672c. */
+/* UR recognition still relies on existing UR chip #8c2f26, 3px gold top line, gold border; no JS change, no reveal-animation change. */
+/* Run 4 Patch B, Human Archive direction C, appended after src/override.css, measured at 390x844, zero !important, --ch deliberately unused. */
+
+/* ===== Section 1: home fit (dock fixed y 745-844 height 99, first-screen visible window 739px, homeView height 919, info strip y 711-839, button bottom 94px below dock top, fully covered) ===== */
+
+/* Rule 1: stage stops flex-growing past the visible window; measured homeView height 919 leaves the info strip y 711-839 and the go-binder button bottom 94px below dock top fully covered. */
+html.tab-layout #homeView .stage{flex:0 0 auto;max-height:300px}
+
+/* Rule 2: fixed pack height replaces the fluid min(75%,400px,...) cap; measured 260px keeps the pack inside the 739px first-screen window with the strip below. */
+.pack-wrap{height:260px}
+
+/* Rule 3: intro top padding trimmed from 56px to 44px so the pack starts higher within the 739px window. */
+.intro{padding-top:44px}
+
+/* Rule 4: strip gap tightened from 8px to 6px to reclaim vertical space. */
+.arc-home-strip{gap:6px}
+
+/* Rule 5: strip stat padding trimmed from 10px 6px to 8px 6px. */
+.arc-home-strip .arc-stat{padding:8px 6px}
+
+/* Rule 6: strip stat number font-size reduced from 20px to 18px. */
+.arc-home-strip .arc-stat b{font-size:18px}
+
+/* ===== Section 2: about dialog light mask ===== */
+
+/* Rule 7: about dialog backdrop switched from dark blur 4px to a light paper mask with 8px blur and a fade-in. */
+dialog::backdrop{background:rgba(245,238,225,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:fade .3s both}
+
+/* ===== Section 3: market free-row badge (free rows only, shelf tiles untouched) ===== */
+
+/* Rule 8: free-row badge pulled in from the corner edge to top 8px right 8px with an outline ring so it reads on the free row. */
+#marketView .offer.free .claim>.entry-badge{top:8px;right:8px;box-shadow:0 0 0 2px var(--badge-outline)}
+
+/* Rule 9: free-side back to static so the badge lands inside the row, not on a positioned child. */
+#marketView .offer.free .free-side{position:static}
+
+/* Rule 10: claim back to static so the badge anchors to the row corner. */
+#marketView .offer.free .claim{position:static}
+
+/* Rule 11: offer decoration layers restored behind the static content at z-index -1. */
+#marketView .offer.free:before,#marketView .offer.free:after{z-index:-1}
+
+/* ===== Section 4: binder heart and serial ===== */
+
+/* Rule 12: heart moved to the portrait top corner at top 8px right 12px bottom auto; paper background, thin line border, seal red restated. */
+.binder-favorite{top:8px;right:12px;bottom:auto;background:var(--arc-card);border:1px solid var(--arc-line);color:var(--arc-seal)}
+
+/* Rule 13: serial extends to fill the meta row and ellipsizes instead of overflowing. */
+.binder-portrait-meta .serial{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ===== Coverage map ===== */
+/* rule 1 overrides original .stage flex 1 min-height 250px; */
+/* rule 2 overrides original .pack-wrap height min(75%,400px,calc((100vw - 60px)*1.22)); */
+/* rule 3 overrides base override .intro padding-top 56px, original clamp(8px,3.2svh,34px); */
+/* rules 4-6 override base override strip values; */
+/* rule 7 overrides original dialog::backdrop dark background blur 6px and base override blur 4px; */
+/* rule 8 overrides original #marketView .claim>.entry-badge right 0 and base override .entry-badge top 2px right 2px; */
+/* rules 9-10 override original .offer>* position relative z-index 1 and #marketView .offer .claim position relative; */
+/* rule 11 restores original .offer:before/:after decoration layers at z-index 0 behind static content; */
+/* rule 12 overrides original .binder-favorite right 10px bottom 11px and later right 12px bottom 14px, restating base override paper background, thin border, seal red verbatim; */
+/* rule 13 extends base override .binder-portrait-meta .serial. */
+/* Retained, not changed: html.tab-layout #homeView min-height 100 percent, main padding-bottom 132px as scroll-to-bottom fallback, .level-dialog untouched, .arc-go-binder height 44px, shelf tiles untouched. */
+/* Open questions, recorded verbatim as unresolved (not solved here): */
+/* Q1 heart geometry contradiction: measured meta row sits at the bottom because base override sets .binder-portrait-meta position static, so a heart at top 8px lands on the portrait top corner, not inside the meta row. */
+/* Q2 fixed 260px pack height in pile mode: original .stage.has-pile .pack-wrap has higher specificity (0,3,0) than plain .pack-wrap (0,1,0), so whether 260px holds when a pile is present is unverified and needs a live check. */
+/* Q3 gold famous pack row badge was display none at level 1, below claim level, so its landing point was never measured. */
+/* Run 4 Patch D, tracking audit fix, append to src/override.css, direction C Human Archive, letter-spacing limit 0.05em. */
+/* Fix 1: binder tabs, original 0.06em */
+.binder-controls .binder-tabs button{letter-spacing:0}
+/* Fix 2: counter, original 0.06em */
+.counter strong{letter-spacing:0}
+/* Fix 3: level, original 0.08em */
+.level-num{letter-spacing:0}
+/* Fix 4: life, original 0.14em */
+.life dt{letter-spacing:0}
+/* Fix 4 fallback: .life-rank-trigger */
+.life-rank-trigger{letter-spacing:0}
+/* Fix 5: market claim, original 0.10em */
+.market-grid .claim{letter-spacing:0}
+/* Fix 6: free offer claim, original 0.24em */
+.offer.free .claim{letter-spacing:0}
+/* Fix 7: free offer name, original 0.20em */
+.offer.free .offer-name{letter-spacing:0}
+/* Fix 8: radar, original 0.08em */
+.radar-label{letter-spacing:0}
+/* Fix 9: rarity, original 0.08em */
+.rarity{letter-spacing:0}
+/* Fix 10: serial, original 0.14em */
+.serial{letter-spacing:0}
+/* Fix 11: tags heading, original 0.20em */
+.tags-heading{letter-spacing:0}
+/* Run 5c D (revised 2026-12-03): detail page "查看更多 N" button (天赋区, .ability-more).
+   It is an interactive button (disabled=false, opens the full 天赋 list),
+   not an intentional disabled state, so the contrast must be fixed, not the
+   disabled look. The earlier attempt lifted only the button itself
+   (position:relative + z-index:7) — pixel measurement proved it useless:
+   the button text's darkest pixel luminance was 0.130, nominal contrast
+   only 1.93:1 (pre-fix was 1.44:1), and the button background still sampled
+   laser green 116,156,152, not cream white. Root cause pinned: the original
+   .record-content (original CSS ~line 428) has isolation:isolate — it is
+   itself a stacking context, so the button's z-index is trapped inside it
+   and can never beat .card-inner::before (paper texture, mix-blend-mode:
+   multiply, z-index 6) and .card-inner::after (pink sheen gradient, z-index 5),
+   both position:absolute over the button, which wash the light bg / dark
+   text to pale grey. A dark-button variant measured only 1.63:1 and was
+   vetoed. The fix that measured works lifts the whole .record-content
+   (rule right below): text restored to real ink #221b25, background
+   restored cream white, true contrast ~15.9:1. .ability-tag / tag-row
+   untouched. */
+.ability-more{position:relative;z-index:7;color:var(--ink);background:#fffdf7;box-shadow:inset 0 0 0 1px #b7a988,0 1px 2px rgba(34,27,37,.18)}
+/* Lift the whole .record-content above the two laser overlay layers
+   (.card-inner::before z-index 6 and ::after z-index 5) so the entire
+   record — including the 查看更多 button — paints above them. This only
+   changes .record-content's painting order relative to the two overlays;
+   the original .record-content already has isolation:isolate, i.e. it is
+   already a stacking context, so this rule does NOT change the stacking
+   inside it — the button's own z-index stays trapped inside record either
+   way. The UR 天赋 glow .ability-tag.UR::before (z-index -1) is still
+   contained inside record, unaffected. Portrait area and card-frame laser
+   effects untouched. */
+.record-content{position:relative;z-index:7}
+/* Fix 12: trophy b, original 0.16em */
+.tb-text b{letter-spacing:0}
+/* Fix 13: trophy i, original 0.06em */
+.tb-text i{letter-spacing:0}
+/* Fix 14: back button, original 0.10em */
+.back{letter-spacing:0}
+/* Lifts the home info strip above the .pack-wrap subtree in stacking and hit-testing so its buttons stay clickable (pack-wrap's 3D canvas and .pouch button overflow otherwise cover it). */
+.arc-home-strip{position:relative;z-index:5}
+
+/* Hides only the sun-ray element behind the Chiang Kai-shek UR detail page (the <i> inside div.ur-rays.go with repeating-conic white rays); .ur-splash and pack-opening animations untouched. */
+.ur-rays{display:none}
+
+/* Run 4b (2026-12-03, 麻花选 B)：fresh Lv1 也显示市场入口。只覆盖显示层，不动原版解锁逻辑；礼物仍 Lv3 锁。 */
+#marketButton[hidden]{display:flex!important}
+.home-entries{grid-template-columns:repeat(4,1fr)!important}
+
+/* ===== Run 5b Group A: tear-pack fix (appended last; equal specificity wins by source order) ===== */
+/* A1 (P0): #pack3d back to the original position:absolute (out of flow, so #pouch returns to the
+   visual pack); original geometry left:-35%/top:-22%/width:170%/height:144% keeps applying.
+   z-index:1 keeps the canvas above the fallback (z-index:0). .pouch restated relative + z-index:1. */
+#pack3d{position:absolute;z-index:1}
+.pouch{position:relative;z-index:1}
+/* A2 (P0): the fallback layer never intercepts pointer events; canvas is pointer-events:none anyway. */
+.arc-pack-fallback{pointer-events:none}
+
+/* Run 5b Group B: market fix (B1 gold contrast, B2 timer emphasis, B3 44px claims, B4 bottom padding) */
+/* B1: gold famous row. The C override flattened .offer.free to paper
+   (#fbf7ee) but left the original white/pale text: title #fff 1.07:1,
+   "10级可免费领取" #ffe9a6 1.13:1, locked claim rgba(255,255,255,.55)
+   1.03:1 — all unreadable. Ink on paper restores archive contrast.
+   Scoped to .famous-offer only; the base row (.offer.free.base) is untouched. */
+#marketView .offer.free.famous-offer .offer-name{color:var(--arc-ink)}
+#marketView .offer.free.famous-offer .market-timer{color:var(--arc-ink-2);font-weight:700}
+#marketView .offer.free.famous-offer .claim{color:#3a2206;background:linear-gradient(180deg,#ffe9a6,#f0b83c)}
+#marketView .offer.free.famous-offer.locked .claim,
+#marketView .offer.free.famous-offer.taken .claim,
+#marketView .offer.free.famous-offer .claim:disabled{background:var(--arc-paper-2);color:var(--arc-ink-2);box-shadow:none}
+/* B2: shelf countdown. Keeps 14px + tabular-nums (verify_pw2 A6 asserts
+   both); adds weight, ink label, gold time, clock mark. ::before content
+   is not in textContent, so A6's HH:MM:SS regex is unaffected.
+   B2b (2026-12-03 live play-through): bare 14px bold text still read as
+   "a small brown line, not prominent" — make it a filled deep-gold pill
+   (paper text on #7a541f is 5.84:1) so it is unmissable at a glance. */
+#marketView .market-bar .market-timer{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#f5eee1;background:#7a541f;padding:6px 12px;border-radius:999px;font-variant-numeric:tabular-nums}
+#marketView .market-bar .market-timer::before{content:"◷";margin-right:0;color:#f5eee1}
+#marketView .market-bar .market-timer b{color:#f5eee1;font-weight:700;font-variant-numeric:tabular-nums}
+/* B3: all market claims 44px tall (was 38px free rows / 30px shelf).
+   Grid rows grow with the buttons; tile text and pack art untouched. */
+#marketView .offer.free .claim{height:44px;min-height:44px}
+#marketView .market-grid .claim{height:44px;min-height:44px}
+/* B4: market bottom breathing room so the last shelf row clears the dock
+   once scrolled to the bottom (was 24px; end-state gap was 65.6px at 360). */
+#marketView{padding-bottom:48px}
+
+/* Run 5b Group D: touch+landscape+panel fix */
+/* D2: 44px touch targets — icon glyph stays small, hit area is 44x44.
+   #aboutButton overrides .about-button 26x26 (orig); #langButton overrides
+   .lang-button height 26px + max-width 104px (orig). Gift button (#giftButton,
+   same .lang-button class) deliberately untouched — out of Group D scope. */
+#aboutButton{width:44px;height:44px;min-width:44px;min-height:44px;padding:0}
+#langButton{height:44px;min-height:44px;max-width:none;width:auto;flex-shrink:0;white-space:nowrap}
+/* D2: panel close — glyph stays 20px, hit area 44x44. Same specificity as
+   mod.css #modPanel .mod-close, later file wins. */
+#modPanel .mod-close{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center}
+/* D3: lang button truncation — max-width removed above (was 104px, 360px
+   viewport squeezed it to 84px); flex-shrink:0 + nowrap keep the full
+   label; the centre counter (.home-foot .counter, minmax(0,1fr)) absorbs
+   the width instead of the button. */
+/* D5: canvas scales with viewport width via .pack-wrap (canvas is 170% x
+   144% of packWrap, so packWrap width min(180px,50vw) gives canvas width
+   min(306px,85vw) and height follows the 104/150 aspect-ratio).
+   360px: pack 180x260, canvas 306x374 (unchanged). 320px: pack 160x231,
+   canvas 272x332. 390/430px: still capped at 306 (formula cap) — see note
+   in REPORT.md (430px stays 71.3% wide; raising the cap is one number).
+   Height is explicit (calc from the same min() term) so the 104/150 ratio
+   holds at every width; it is NOT height:auto — packWrap must stay a fixed
+   box (Run 4 rule 2: 260px at 360px+) because #pack3d is position:relative
+   (Group A owns it) and in-flow canvas+pouch would otherwise stretch
+   packWrap to ~639px and push the info strip 80px down (measured 2026-12-03).
+   Red lines kept: #pack3d position untouched (Group A), .arc-pack-fallback
+   pointer-events untouched (Group A). */
+.pack-wrap{width:min(180px,50vw);height:calc(min(180px,50vw)*1.4423)}
+/* D1: landscape (short viewport) — canvas height <=55vh. packWrap height
+   140px gives canvas 140*1.44=202px <= 55vh of 390px (214.5px). The pack
+   still cannot clear the 117px dock on a 390px-tall screen with the full
+   139px intro + 21px level-row above it (canvas bottom would sit ~70px
+   behind the dock), so the landscape block also compacts the chrome:
+   .tagline hidden (title + seal stay) and #levelRow display:none (it is
+   visibility:hidden in fresh context anyway; for levelled users the same
+   level number is in the info strip) and the stage floor drops 210->150px.
+   Net (measured 2026-12-03, probe-fixed3): stage top ~89px, canvas
+   59.6-261.2px, pack shadow ~221-236px — the whole pack clears the dock
+   (top 273px) with ~12px to spare. The info strip lands at 243.4px (top
+   visible first screen) and #frame>main stays scrollable (top visible) and #frame>main stays scrollable
+   (body/html are overflow:hidden by design), so the strip is reachable
+   in full with a small scroll. */
+@media (orientation:landscape) and (max-height:500px){
+  .intro{padding-top:12px}
+  .tagline{display:none}
+  #levelRow{display:none}
+  html.tab-layout #homeView .stage{max-height:160px;min-height:150px}
+  .pack-wrap{width:auto;height:140px}
+  .stage.has-pile .pack-wrap{height:140px}
+}
+/* D6: panel width. 360px viewport: full-bleed drawer (was 336px with 12px
+   seams, while 390/430px get 360px) — left:0/right:0/width:auto beats
+   mod.css width:min(360px,calc(100vw - 24px)). */
+@media (max-width:384px){
+  #modPanel{left:0;right:0;width:auto;border-radius:0}
+}
+/* D6: landscape panel — wider (680px) + taller (90vh, top 12px) so the
+   1450px content needs fewer screens of scrolling. No zone folding: that
+   would need JS/DOM changes (mod.js frozen), so width+height only. */
+@media (orientation:landscape) and (max-height:500px){
+  #modPanel{top:12px;width:min(680px,calc(100vw - 24px));max-height:90vh;max-height:90dvh}
+}
+/* D4: about dialog close. Measured (probe-base): #dialog contains ZERO
+   buttons — no x exists; closing works via backdrop click (original JS
+   closes when the click lands outside dialog.getBoundingClientRect()) and
+   Esc. No JS file may change (mod.js frozen, original bytes frozen), so
+   the x is a CSS ::after on the about dialog only (:has(.about-links)):
+   44x44, placed fully OUTSIDE the dialog box (top:-50px) so every tap on
+   it lands outside the border box and the original handler closes the
+   dialog. overflow:visible is scoped to the about dialog only, so other
+   dialogs keep overflow:auto scrolling. Backdrop click + Esc untouched. */
+#dialog:has(.about-links){overflow:visible}
+#dialog:has(.about-links)::after{
+  content:'\00d7';position:absolute;top:-50px;right:0;width:44px;height:44px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:50%;background:var(--arc-card);color:var(--arc-ink);
+  border:1px solid var(--arc-line);box-shadow:0 8px 20px -8px #2a1c1080;
+  font-size:24px;line-height:1;cursor:pointer;
+}
+/* D7: about dialog anchoring — NO CHANGE. Intentional original design:
+   dialog{margin:auto auto max(12px,env(safe-area-inset-bottom))} bottom-
+   anchors below 560px width, @media(min-width:560px){dialog{margin:auto}}
+   centres at/above 560px (hence landscape 844px is centred), plus the
+   sheet slide-up animation. Bottom-sheet on phones is the design. */
+/* D8: detail "天赋" row — NO CHANGE. Measured 390x844: tags-heading bottom
+   599.1px, tag-row bottom 658.8px, viewport 844px — fully visible before
+   and after scrolling (621.8px after scroll). Not truncated. */
+
+/* Run 5b Coordinator: gift button 44px (same class issue as langButton, audit missed it) */
+#giftButton{height:44px;min-height:44px}
+/* Run 5b Group C: results+binder fix */
+/* C1: results grid fills the width — flex rows grow to fill the row, so a
+   single pack (1 cell) is full-width instead of 48.6% (176/362). */
+#modGrid{display:flex;flex-wrap:wrap;align-content:flex-start}
+#modGrid .mod-cell{flex:1 1 150px;min-width:150px}
+/* C2+C3: header becomes 3 fixed rows: title (full row, min 2 lines high so
+   1-line vs 2-line titles don't move the buttons) / prog (fixed 20px) /
+   buttons (Stop fixed, Next flexes, Close fixed). Hidden buttons keep their
+   slot (visibility, not display:none) so nothing shifts when Stop hides and
+   Next appears. */
+#modGridHead{flex-wrap:wrap}
+#modGridTitle{flex:1 1 100%;min-width:0;min-height:40px;line-height:20px;display:flex;align-items:center;word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+#modGridProg{flex:1 1 100%;min-width:0;height:20px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modGridStop,#modGridClose{flex:0 0 auto}
+#modGridNext{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modGridStop[hidden],#modGridNext[hidden]{display:block!important;visibility:hidden}
+/* C5: level-up dialog above the results overlay (overlay is z-index 10000). */
+.level-dialog{z-index:11000}
+/* C6: odds numbers >= 4.5:1 on paper #f5eee1. Down rows were pale cream
+   rgba(243,234,214,0.69) (~1.1:1) because the original .lu-row.down .lu-b
+   (specificity 0,3,0) beat the override; up rows were gold #96672c (4.26:1).
+   Darker gold #7a541f = 5.84:1; ink #221b25 = 14.54:1. */
+.lu-row.up .lu-b{color:#7a541f}
+.lu-row.up svg{color:#7a541f}
+.lu-row.down .lu-b{color:var(--arc-ink)}
+.lu-row.down svg{color:var(--arc-ink-2)}
+/* C7: names break only at separators (· / spaces), never mid-word.
+   Proven by Range probe: keep-all + break-word breaks '阿巴斯·本·卡里姆'
+   as '阿巴斯·本· / 卡里姆' at widths where anywhere/break-word split it
+   as '阿巴斯·本·卡 / 里姆' or '阿巴斯·本·卡里 / 姆'. */
+#modGrid .mod-cell .mod-mini .mod-mini-name{word-break:keep-all;overflow-wrap:break-word}
+#modGrid .mod-cell .mod-pack-name{word-break:keep-all}
+.record h2{word-break:keep-all;overflow-wrap:break-word}
+/* C10 binder: NO. gets its own full-width line (grade chip wraps below),
+   no ellipsis, 11px tabular-nums on paper. */
+.binder-portrait-meta{flex-wrap:wrap}
+.binder-portrait-meta .serial{flex:1 1 100%;min-width:0;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:break-word;word-break:break-all;font-size:11px;letter-spacing:.02em;color:var(--arc-ink);background:var(--arc-card);padding:2px 6px;border-radius:4px;text-shadow:none}
+/* C10 detail: NO. as an 11px tabular-nums paper chip, no longer white on pixels. */
+.card .portrait-meta .serial{font-size:11px;letter-spacing:.02em;color:var(--arc-ink);background:var(--arc-card);padding:2px 6px;border-radius:4px;text-shadow:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Run 5c C 组 bug(b)：奖杯 toast 下移，错开详情页顶部返回栏 */
+/* #resultBack 底部在 43px（390x844 实测），toast 原 top 10px 会盖住返回按钮右端；下移到 60px 后低于返回栏底部，也低于右上角 44px 修改器圆钮底部（12+44=56）。 */
+#trophyBanner{top:max(60px,env(safe-area-inset-top))}
+
+/* ===== Run 5c A: batch-playback stage ===== */
+#modGrid[hidden]{display:none}
+#modBatchStage{flex:1;min-height:0;overflow-y:auto;width:calc(var(--ch)/2);max-width:100%;margin:0 auto}
+#modBatchStage[hidden]{display:none}
+
+/* ===== Run 5c Group B: skip button + collapsed grid (full-card minis) ===== */
+/* B1: batch grid — centered columns (--mod-cols set by mod.js showBatchGrid:
+     <=4 -> 2, 5-9 -> 3, 10-16 -> 4, >16 -> 5). align-content:safe center
+     keeps a few-card grid vertically centered with no big blank below
+     (fixes legacy bug a) without clipping the top row when it overflows.
+     Specificity (1,1,0) beats mod.css #modGrid (1,0,0). */
+#modGrid.mod-batch{display:grid;grid-template-columns:repeat(var(--mod-cols,3),minmax(0,1fr));gap:10px;align-content:safe center;justify-content:center;align-self:center;width:100%;max-width:560px;overflow-y:auto}
+/* B2: batch cells — sized by the card face itself (.card is aspect 1/2,
+     width 100%); no fixed min-height, no paper background of their own.
+     Mini cards are pictures, not controls: pointer-events none so every
+     tap lands on the cell and goes through the grid delegate. */
+#modGrid.mod-batch .mod-cell{min-height:0;flex:none;min-width:0;padding:0;background:transparent;border:0;box-shadow:none}
+#modGrid.mod-batch .mod-cell .card{width:100%;margin:0}
+/* B2b: the NO. serial chip is the one card text with a fixed px size
+   (C10 sets 11px, outside --card-font-scale); tie it to the mini's
+   font scale so it shrinks with the face instead of truncating. */
+#modGrid.mod-batch .mod-cell .card .portrait-meta .serial{font-size:calc(11px * var(--card-font-scale,1))}
+/* B3: fly-in states — cells stay transparent until their clone lands. */
+.mod-cell.mod-fly-target{opacity:0}
+.mod-cell.mod-shown{opacity:1;transition:opacity .25s ease}
+/* B4: flying clone — a .card, positioned fixed above the overlay; it
+     brings its own skin, so this rule only places it. */
+.mod-fly{position:fixed;z-index:10001;pointer-events:none;margin:0}
+/* B5: skip button — created by Run 5c Group A inside the player; styled
+     here only (no element, no handler from this file). merge-4: give it
+     the same horizontal padding as its siblings (#modGridStop/#modGridClose
+     use padding:0 14px) so the 4-glyph label has slack inside the gold
+     44px pill instead of exactly filling it; the head keeps its 8px gap
+     and flex-wrap, so the gold design is unchanged. */
+#modGridSkip{height:44px;padding:0 14px;border-radius:22px;border:0;background:#dcbd84;color:#221b25;font-size:14px;font-weight:750;cursor:pointer;flex:0 0 auto}
+
