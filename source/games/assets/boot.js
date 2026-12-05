@@ -5,7 +5,7 @@
   const percent = document.getElementById('game-loading-percent');
   const message = document.getElementById('game-loading-message');
   const resources = JSON.parse(document.getElementById('game-resources').textContent);
-  const cacheName = 'otter-games-20261205-local5';
+  const cacheName = 'otter-games-20261205-local6';
   const cache = await (typeof caches !== 'undefined' ? caches.open(cacheName).catch(() => null) : null);
   let fromCache = true;
   const total = resources.reduce((sum, resource) => sum + resource.bytes, 0);
@@ -121,7 +121,7 @@
   setTimeout(() => {
     const fonts = document.createElement('link');
     fonts.rel = 'stylesheet';
-    fonts.href = '/games/assets/fonts.css?v=20261205-local5';
+    fonts.href = '/games/assets/fonts.css?v=20261205-local6';
     fonts.onload = () => Promise.all([
       document.fonts.load('400 16px Archive', '人类档案馆'),
       document.fonts.load('750 16px Archive', '1000亿分之一')
