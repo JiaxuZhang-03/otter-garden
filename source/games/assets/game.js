@@ -8353,7 +8353,7 @@ function langReady(code){return code==='zh'||!!I18N[code]?.ready;}
 async function loadLanguage(code){
   async function loadPack(locale){
     if(langReady(locale))return;
-    const {default:install}=await import(location.origin+'/games/assets/languages/'+locale+'.js?v=20261205-local4');
+    const {default:install}=await import(location.origin+'/games/assets/languages/'+locale+'.js?v=20261205-local5');
     const patches=I18N[locale];
     install(I18N,i18nWishes,WISH_CALLS);
     Object.assign(I18N[locale].words,patches.words);

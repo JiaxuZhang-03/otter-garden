@@ -5,7 +5,7 @@
   const percent = document.getElementById('game-loading-percent');
   const message = document.getElementById('game-loading-message');
   const resources = JSON.parse(document.getElementById('game-resources').textContent);
-  const cacheName = 'otter-games-20261205-local4';
+  const cacheName = 'otter-games-20261205-local5';
   const cache = await (typeof caches !== 'undefined' ? caches.open(cacheName).catch(() => null) : null);
   let fromCache = true;
   const total = resources.reduce((sum, resource) => sum + resource.bytes, 0);
@@ -93,31 +93,35 @@
         status.parentElement.appendChild(updateButton);
       }
     });
-    navigator.serviceWorker.register('/games/sw.js', {scope:'/games/', updateViaCache:'none'})
-      .then(registration => {
-        const inspect = () => registration.active?.postMessage({type:'GET_GAME_CACHE_STATUS'});
-        const watch = worker => {
-          if (!worker) return;
-          worker.addEventListener('statechange', () => {
-            if (worker.state === 'activated') inspect();
-            if (worker.state === 'redundant' && status) status.textContent = '离线更新未完成，联网后会重试';
-          });
-        };
+    let registration;
+    const inspect = () => registration.active?.postMessage({type:'GET_GAME_CACHE_STATUS'});
+    const watch = worker => {
+      if (!worker) return;
+      worker.addEventListener('statechange', () => {
+        if (worker.state === 'activated') inspect();
+        if (worker.state === 'redundant' && status) status.textContent = '离线更新未完成，联网后会重试';
+      });
+    };
+    const connect = () => navigator.serviceWorker.register('/games/sw.js', {scope:'/games/', updateViaCache:'none'})
+      .then(next => {
+        if (registration !== next) {
+          registration = next;
+          registration.addEventListener('updatefound', () => watch(registration.installing));
+        }
         watch(registration.installing || registration.waiting);
-        registration.addEventListener('updatefound', () => watch(registration.installing));
         inspect();
-        window.addEventListener('online', () => {
-          inspect();
-          registration.update().catch(() => {});
-        });
-      }).catch(() => { if (status) status.textContent = '当前浏览器未启用离线缓存'; });
+      }).catch(() => { if (status) status.textContent = '离线缓存未就绪，联网后会重试'; });
+    // A failed first installation can remove the registration entirely, so
+    // reconnect must register again instead of only updating the old handle.
+    window.addEventListener('online', connect);
+    connect();
   } else if (status) status.textContent = '当前浏览器不支持离线缓存';
 
   // Font downloads stay outside the critical path, as before.
   setTimeout(() => {
     const fonts = document.createElement('link');
     fonts.rel = 'stylesheet';
-    fonts.href = '/games/assets/fonts.css?v=20261205-local4';
+    fonts.href = '/games/assets/fonts.css?v=20261205-local5';
     fonts.onload = () => Promise.all([
       document.fonts.load('400 16px Archive', '人类档案馆'),
       document.fonts.load('750 16px Archive', '1000亿分之一')

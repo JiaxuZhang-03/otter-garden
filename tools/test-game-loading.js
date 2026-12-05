@@ -11,7 +11,8 @@ async function exercise(failure,mode='cold'){
   'game-loading-message':{set textContent(s){messages.push(s);},get textContent(){return messages.at(-1);}},
   'game-loading-retry':{hidden:true},'game-resources':{textContent:JSON.stringify(resources)},'gameCacheStatus':{}
  };
- const window={addEventListener(){}};
+ const listeners={};let registrations=0,inspections=0;
+ const window={addEventListener(name,fn){listeners[name]=fn;}};
  const document={getElementById:id=>nodes[id],createElement:()=>({remove(){}}),head:{appendChild(script){
   scripts.push(script.src);const which=++id;executed.push(which);if(failure==='script'){script.onerror();return;}
   if(which===1)window.__bcardsReady=Promise.resolve().then(()=>{window.__bcards={};});
@@ -23,7 +24,10 @@ async function exercise(failure,mode='cold'){
  const cache={match:async key=>{if(mode==='read-denied')throw Error('cache read failed');return entries.get(key)?.clone();},put:async(key,value)=>{if(mode==='write-denied')throw Error('quota exceeded');entries.set(key,value.clone());}};
  const context={window,document,Blob,Response,AbortController,console:{error:e=>errors.push(e)},
   caches:{open:async()=>{if(mode==='denied')throw Error('storage unavailable');return cache;}},
-  navigator:{serviceWorker:{controller:{},addEventListener(){},register:async()=>({active:{postMessage(){}},addEventListener(){}})}},
+  navigator:{serviceWorker:{controller:{},addEventListener(){},register:async()=>{
+   registrations++;if(mode==='registration-failed'&&registrations===1)throw Error('first install failed');
+   return {active:{postMessage(){inspections++;}},addEventListener(){}};
+  }}},
   URL:{createObjectURL:()=> 'blob:test',revokeObjectURL:()=>{}},requestAnimationFrame:cb=>setImmediate(cb),setTimeout:()=>{},
   fetch:async(src,{signal})=>{requests.push(src);let i=0;const resource=resources.find(r=>r.src===src);return {ok:failure!=='http',status:503,
    body:{getReader:()=>({read:async()=>{
@@ -32,6 +36,10 @@ async function exercise(failure,mode='cold'){
    }})}};}
  };
  await vm.runInNewContext(source,context);
+ if(mode==='registration-failed'){
+  assert.equal(registrations,1);assert.equal(inspections,0);
+  await listeners.online();assert.equal(registrations,2);assert.equal(inspections,1);
+ }
  assert.deepEqual(requests,mode==='warm'?[]:['game','reference','mods']);
  if(!failure){
   assert.equal(removed,true);assert.deepEqual(executed,[1,2,3]);assert.equal(history.at(-1),100);assert(history.includes(95));assert.equal(errors.length,0);
@@ -40,6 +48,6 @@ async function exercise(failure,mode='cold'){
   if(mode==='warm')assert(!messages.some(s=>s.startsWith('下载')));
  }else{assert.equal(removed,false);assert.equal(nodes['game-loading-retry'].hidden,false);assert(!history.includes(100));assert.match(messages.at(-1),/加载失败/);}
 }
-(async()=>{for(const failure of [null,'http','stream','script','init'])await exercise(failure);for(const mode of ['warm','denied','read-denied','write-denied'])await exercise(null,mode);
+(async()=>{for(const failure of [null,'http','stream','script','init'])await exercise(failure);for(const mode of ['warm','denied','read-denied','write-denied','registration-failed'])await exercise(null,mode);
  console.log('Loading passed: cold/warm cache, no repeat downloads, unavailable storage fallback, ordered initialization, failure/retry.');
 })().catch(e=>{console.error(e);process.exitCode=1;});
