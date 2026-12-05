@@ -5,7 +5,12 @@
   const percent = document.getElementById('game-loading-percent');
   const message = document.getElementById('game-loading-message');
   const resources = JSON.parse(document.getElementById('game-resources').textContent);
-  const cacheName = 'otter-games-20261205-local6';
+  const cacheName = 'otter-games-20261205-local7';
+  const versionKey = 'otter-games-last-ready-version';
+  let lastVersion = null;
+  try { lastVersion = localStorage.getItem(versionKey); } catch {}
+  const previousCaches = typeof caches !== 'undefined' ? await caches.keys().catch(() => []) : [];
+  const updating = lastVersion ? lastVersion !== cacheName : previousCaches.some(name => name.startsWith('otter-games-') && name !== cacheName);
   const cache = await (typeof caches !== 'undefined' ? caches.open(cacheName).catch(() => null) : null);
   let fromCache = true;
   const total = resources.reduce((sum, resource) => sum + resource.bytes, 0);
@@ -29,7 +34,8 @@
       chunks.push(value);
       loaded += value.byteLength;
       paint(Math.min(90, Math.floor(loaded / total * 90)),
-        fromCache ? '正在读取本地游戏资源…' : `下载游戏资源 ${(loaded / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} MB`);
+        updating ? `正在加载更新资源包 · ${(loaded / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} MB` :
+          fromCache ? '正在读取本地游戏资源…' : `下载游戏资源 ${(loaded / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} MB`);
     }
     const blob = new Blob(chunks, {type: 'text/javascript'});
     if (!saved && cache) await cache.put(resource.src, new Response(blob, {headers:{'Content-Type':'text/javascript'}})).catch(() => {});
@@ -48,18 +54,19 @@
     });
   }
   try {
-    paint(0, '正在读取游戏资源…');
+    paint(0, updating ? '正在加载更新资源包…' : '正在读取游戏资源…');
     const scripts = await Promise.all(resources.map(download));
-    paint(90, '资源已下载，正在初始化游戏…');
+    paint(90, updating ? '正在加载更新资源包，正在初始化游戏…' : '资源已下载，正在初始化游戏…');
     await nextFrame();
     await execute(scripts[0], resources[0]);
     await window.__bcardsReady;
     if (!window.__bcards) throw new Error('Game script did not initialize');
-    paint(95, '正在准备游戏界面…');
+    paint(95, updating ? '更新资源包已就绪，正在准备游戏界面…' : '正在准备游戏界面…');
     await nextFrame();
     for (let i=1;i<scripts.length;i++) await execute(scripts[i], resources[i]);
     if (!window.__bcardsModsReady) throw new Error('Game controls did not initialize');
     await window.__bcardsModsReady;
+    try { localStorage.setItem(versionKey, cacheName); } catch {}
     paint(100, '加载完成');
     await nextFrame();
     loading.remove();
@@ -106,7 +113,10 @@
       .then(next => {
         if (registration !== next) {
           registration = next;
-          registration.addEventListener('updatefound', () => watch(registration.installing));
+          registration.addEventListener('updatefound', () => {
+            if (registration.active && status) status.textContent = '正在加载更新资源包…';
+            watch(registration.installing);
+          });
         }
         watch(registration.installing || registration.waiting);
         inspect();
@@ -121,7 +131,7 @@
   setTimeout(() => {
     const fonts = document.createElement('link');
     fonts.rel = 'stylesheet';
-    fonts.href = '/games/assets/fonts.css?v=20261205-local6';
+    fonts.href = '/games/assets/fonts.css?v=20261205-local7';
     fonts.onload = () => Promise.all([
       document.fonts.load('400 16px Archive', '人类档案馆'),
       document.fonts.load('750 16px Archive', '1000亿分之一')

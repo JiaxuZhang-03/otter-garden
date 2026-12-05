@@ -73,3 +73,9 @@ assert.equal(run('message.textContent'), '已拥有这张卡');
 assert.equal(run("createGiftLink('1:20')"), link); // Received cards can be gifted onward.
 assert.equal(run('normalizeSave(blank()).giftSendDay'), null); // Old saves remain usable.
 console.log('Gift links passed: ten-card quota, reload/day reset, recopy, sender retention, recipient metadata, duplicate claims, old codes/saves.');
+
+run("save.market={slot:'test',offers:Array(6).fill('base:1'),claimed:[],goldClaimLevel:200,chinaClaimLevel:200,baseAt:0}");
+assert.equal(run('normalizeSave(save).market.chinaClaimLevel'),200);
+run('delete save.market.chinaClaimLevel');
+assert.equal(run('normalizeSave(save).market.chinaClaimLevel'),0);
+console.log('Milestone claim history survives save normalization; legacy saves start unclaimed.');

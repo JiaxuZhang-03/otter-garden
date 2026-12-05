@@ -15,7 +15,7 @@ const context = vm.createContext({});
 vm.runInContext(`
   let now=1_000_000, writes=0, claims=0;
   const Date={now:()=>now};
-  const BASE_GIFT='base:1', BASE_GIFT_N=5, BASE_CD=300_000, MARKET_FREE='goldFamous:1';
+  const BASE_GIFT='base:1', BASE_GIFT_N=5, BASE_CD=300_000, MARKET_FREE='goldFamous:1',CHINA_GREATS_PACK='chinaGreats:1';
   const save={level:{lv:1},packs:{'base:1':2},freeUsed:[],
     market:{goldClaimLevel:0,baseAt:0,claimed:[],
       offers:['past:1','namesake:1','base:1','youth:3','mega:10','goldFamous:1']}};
@@ -27,7 +27,8 @@ vm.runInContext(`
   const renderMarket=()=>updateMarketClaimAll();
   ${source.match(/^const baseLeft=.*$/m)[0]}
   ${source.match(/^const goldTaken=.*$/m)[0]}
-  ${['goldNeed','marketClaimableCount','updateMarketClaimAll','__modClaimAllMarket'].map(definition).join('\n')}
+  ${source.match(/^const chinaGreatsTaken=.*$/m)[0]}
+  ${['goldNeed','chinaGreatsNeed','marketClaimableCount','updateMarketClaimAll','__modClaimAllMarket'].map(definition).join('\n')}
 `, context);
 const run = code => vm.runInContext(code, context);
 const data = code => JSON.parse(run(`JSON.stringify(${code})`));
@@ -65,3 +66,28 @@ assert.equal(run('save.packs[BASE_GIFT]'), 13);
 assert.equal(run('save.market.baseAt'), baseAt + 300_000);
 assert.equal(run('marketClaimableCount()'), 0);
 console.log('Market claim-all passed: eligible rewards, locked levels, partial shelves, repeat clicks, cooldown boundary.');
+
+// Old saves above 100 retain all unclaimed milestones, independent of gold rewards.
+run('save.level.lv=99;save.market.goldClaimLevel=90');
+assert.equal(run('marketClaimableCount()'),0);
+run('save.level.lv=100;save.market.goldClaimLevel=100');
+assert.equal(run('marketClaimableCount()'),1);
+run('__modClaimAllMarket()');
+assert.equal(run('save.packs[CHINA_GREATS_PACK]'),1);
+assert.equal(run('save.market.chinaClaimLevel'),100);
+assert.equal(run('__modClaimAllMarket().length'),0);
+run('save.level.lv=199;save.market.goldClaimLevel=190');
+assert.equal(run('marketClaimableCount()'),0);
+run('save.level.lv=350;save.market.goldClaimLevel=350');
+assert.equal(run('marketClaimableCount()'),2);
+run('__modClaimAllMarket()');
+assert.equal(run('save.packs[CHINA_GREATS_PACK]'),3);
+assert.equal(run('save.market.chinaClaimLevel'),300);
+// Save serialization and level changes must not unlock an already collected milestone.
+run('save.market=JSON.parse(JSON.stringify(save.market));save.level.lv=100');
+assert.equal(run('__modClaimAllMarket().length'),0);
+run('save.level.lv=350');
+assert.equal(run('__modClaimAllMarket().length'),0);
+run('delete save.market.chinaClaimLevel');
+assert.equal(run('marketClaimableCount()'),3);
+console.log('Hundred-level rewards passed: old-save catchup, 99/100/199/350 gates, no repeat claims, serialization and level rollback.');

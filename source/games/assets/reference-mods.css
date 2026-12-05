@@ -408,6 +408,8 @@
   background: #e6dfd2;
 }
 .mod-result-thumb canvas {
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
   width: 100%;
   height: 100%;
   display: block;

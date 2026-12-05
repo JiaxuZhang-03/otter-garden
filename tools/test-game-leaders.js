@@ -19,7 +19,7 @@ ${source.slice(sealStart,source.indexOf('\n})();',sealStart)+6)}
 `,context);
 const run=code=>vm.runInContext(code,context);
 const data=code=>JSON.parse(run(`JSON.stringify(${code})`));
-const leaders=data('LOCAL_LEADERS'),rows=data('HISTORICAL_ROWS');
+const leaders=data('LOCAL_PEOPLE'),rows=data('HISTORICAL_ROWS');
 assert.equal(new Set(rows.map(r=>r[0])).size,rows.length,'Duplicate person ID');
 assert.equal(rows.length,1982+leaders.length,'Original roster must stay intact');
 for(const p of leaders){
@@ -41,6 +41,30 @@ assert(!run("validKey('100000009999:480')"),'Unknown extension IDs stay invalid'
 assert.equal(run('scoreForX(historicalCardTarget(CHIANG_ID,4))'),162);
 assert.equal(run('scoreForX(historicalCardTarget(BUFFETT_ID,4))'),169);
 // Existing fame order drives old card scores. Do not insert new IDs into its denominator.
-assert(!run('HISTORICAL_FAME_ORDER.some(id=>localLeaderById.has(id))'));
+assert(!run('HISTORICAL_FAME_ORDER.some(id=>localPersonById.has(id))'));
 console.log(`Leader cards passed: ${leaders.length} identities, scores, rarity, draw tickets, saves and gift codes.`);
 module.exports={run,data};
+const labels=vm.runInNewContext(source.slice(source.indexOf('const TRAITS ='),source.indexOf('const ABILITIES ='))+'\nnew Set([...TRAITS.map(t=>t[0]),...SKILLS.map(t=>t.name),...EXTRA_TRAITS.map(t=>t.name)])');
+for(const person of leaders){
+  assert.equal(new Set(person.talents).size,8,person.name+' must have eight distinct talents');
+  for(const talent of person.talents)assert(labels.has(talent),person.name+' unknown talent '+talent);
+}
+const roster=data('[...CHINA_GREATS_IDS]');
+assert.equal(roster.length,100);
+for(const id of roster)assert(rows.some(r=>r[0]===id),'Unknown milestone person');
+for(const p of data('LOCAL_LEADERS.filter(p=>p.id>=100000000101&&p.id<=100000000120)'))assert(roster.includes(p.id),p.name+' omitted');
+for(const p of data('LOCAL_LEADERS.filter(p=>p.id>=100000000201)'))assert(!roster.includes(p.id),p.name+' entered Chinese pool');
+// Exercise the real selector with one age range per person. Every member is
+// reachable with equal-width person slots; foreign cards must never leak in.
+run(`const PACK_KINDS={};
+${source.match(/^PACK_KINDS.chinaGreats=.*$/m)[0]}
+const HISTORICAL_TIERS=Array.from({length:5},()=>[]);
+for(const row of HISTORICAL_ROWS){const id=row[0],tier=tierForX(historicalCardTarget(id,famousMerit(id)));HISTORICAL_TIERS[tier].push([1,{identity:{id},start:216,span:120}]);}
+const birthGroup=()=>0,snapshot=(identity,age)=>({...identity,age});
+${definition('famousPackPool')}
+const FAMOUS_PACK_POOLS=new Map();
+${definition('drawFamousPack')}`);
+const selected=[];
+for(let i=0;i<100;i++)selected.push(run(`(()=>{const values=[.5,${(i+.5)/100},.3];return drawFamousPack(PACK_KINDS.chinaGreats,()=>values.shift()).id;})()`));
+assert.deepEqual(new Set(selected),new Set(roster));
+console.log('Greats pool passed: 100 exact members, all Chinese leaders, eight valid talents, equal person slots and no foreign-card leakage.');

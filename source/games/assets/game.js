@@ -2129,69 +2129,152 @@ const BUFFETT_ID=100_000_000_001;
 // Scores measure game rarity / historical reach, not moral approval or measured intelligence.
 const LEADER_DATA_MONTH=2026*12+11;
 const LOCAL_LEADERS = [
-  {"id":100000000101,"name":"毛泽东","englishName":"Mao Zedong","birth":[1893,12,26],"death":[1976,9,9],"female":0,"category":2,"role":"中华人民共和国主席","score":172,"fame":177,"talents":["领导力","谋略","写作"],"qid":"Q5816","source":"https://en.wikipedia.org/wiki/Mao_Zedong","basis":"建国及二十世纪政治、军事与思想影响；影响范围包含正面与负面后果。"},
-  {"id":100000000102,"name":"邓小平","englishName":"Deng Xiaoping","birth":[1904,8,22],"death":[1997,2,19],"female":0,"category":2,"role":"中央军委主席","score":170,"fame":173,"talents":["谋略","预判","领导力"],"qid":"Q16977","source":"https://en.wikipedia.org/wiki/Deng_Xiaoping","basis":"改革开放与经济转型的长期国内外影响。"},
-  {"id":100000000103,"name":"周恩来","englishName":"Zhou Enlai","birth":[1898,3,5],"death":[1976,1,8],"female":0,"category":2,"role":"国务院总理","score":165,"fame":169,"talents":["协商","领导力","语言习得"],"qid":"Q17410","source":"https://en.wikipedia.org/wiki/Zhou_Enlai","basis":"长期政府组织与外交活动的影响。"},
-  {"id":100000000104,"name":"江泽民","englishName":"Jiang Zemin","birth":[1926,8,17],"death":[2022,11,30],"female":0,"category":2,"role":"中华人民共和国主席","score":160,"fame":165,"talents":["领导力","协商","语言习得"],"qid":"Q16597","source":"https://en.wikipedia.org/wiki/Jiang_Zemin","basis":"长期国家治理、经济发展及国际参与的影响。"},
-  {"id":100000000105,"name":"胡锦涛","englishName":"Hu Jintao","birth":[1942,12,21],"death":null,"female":0,"category":2,"role":"中华人民共和国主席","score":156,"fame":162,"talents":["领导力","协商","条理性"],"qid":"Q15029","source":"https://en.wikipedia.org/wiki/Hu_Jintao","basis":"十年国家治理与国际事务参与，暂按现有公开经历设定。"},
-  {"id":100000000106,"name":"习近平","englishName":"Xi Jinping","birth":[1953,6,15],"death":null,"female":0,"category":2,"role":"中华人民共和国主席","score":164,"fame":171,"talents":["领导力","谋略","说服力"],"qid":"Q15031","source":"https://en.wikipedia.org/wiki/Xi_Jinping","basis":"长期国家领导职务及全球事务影响；在世人物暂定值。"},
-  {"id":100000000107,"name":"刘少奇","englishName":"Liu Shaoqi","birth":[1898,11,24],"death":[1969,11,12],"female":0,"category":2,"role":"中华人民共和国主席","score":154,"fame":161,"talents":["条理性","领导力","协商"],"qid":"Q16988","source":"https://en.wikipedia.org/wiki/Liu_Shaoqi","basis":"党政组织、国家主席任职及历史影响。"},
-  {"id":100000000108,"name":"朱德","englishName":"Zhu De","birth":[1886,12,1],"death":[1976,7,6],"female":0,"category":3,"role":"元帅","score":158,"fame":164,"talents":["领导力","谋略","耐力"],"qid":"Q22513","source":"https://en.wikipedia.org/wiki/Zhu_De","basis":"军队建设、军事指挥及国家机构任职的长期影响。"},
-  {"id":100000000109,"name":"宋庆龄","englishName":"Soong Ching-ling","birth":[1893,1,27],"death":[1981,5,29],"female":1,"category":2,"role":"国家名誉主席","score":153,"fame":160,"talents":["协商","说服力","语言习得"],"qid":"Q17132","source":"https://en.wikipedia.org/wiki/Soong_Ching-ling","basis":"跨时期公共活动、国际交往与国家名誉主席身份。"},
-  {"id":100000000110,"name":"董必武","englishName":"Dong Biwu","birth":[1886,3,5],"death":[1975,4,2],"female":0,"category":2,"role":"国家代主席","score":146,"fame":153,"talents":["条理性","协商","写作"],"qid":"Q968038","source":"https://en.wikipedia.org/wiki/Dong_Biwu","basis":"国家机构、司法工作与代行国家主席职权的影响。"},
-  {"id":100000000111,"name":"华国锋","englishName":"Hua Guofeng","birth":[1921,2,16],"death":[2008,8,20],"female":0,"category":2,"role":"中共中央主席","score":148,"fame":157,"talents":["领导力","协商","条理性"],"qid":"Q41570","source":"https://en.wikipedia.org/wiki/Hua_Guofeng","basis":"重要政治过渡时期的党政领导职务与影响。"},
-  {"id":100000000112,"name":"胡耀邦","englishName":"Hu Yaobang","birth":[1915,11,20],"death":[1989,4,15],"female":0,"category":2,"role":"中共中央总书记","score":152,"fame":160,"talents":["领导力","说服力","协商"],"qid":"Q99850","source":"https://en.wikipedia.org/wiki/Hu_Yaobang","basis":"改革初期组织工作、平反工作与政治影响。"},
-  {"id":100000000113,"name":"赵紫阳","englishName":"Zhao Ziyang","birth":[1919,10,17],"death":[2005,1,17],"female":0,"category":2,"role":"中共中央总书记","score":153,"fame":160,"talents":["谋略","预判","协商"],"qid":"Q99829","source":"https://en.wikipedia.org/wiki/Zhao_Ziyang","basis":"经济改革、总理及总书记任职的历史影响。"},
-  {"id":100000000114,"name":"李先念","englishName":"Li Xiannian","birth":[1909,6,23],"death":[1992,6,21],"female":0,"category":2,"role":"中华人民共和国主席","score":148,"fame":155,"talents":["条理性","协商","领导力"],"qid":"Q311413","source":"https://en.wikipedia.org/wiki/Li_Xiannian","basis":"长期财经工作与国家主席任职的影响。"},
-  {"id":100000000115,"name":"杨尚昆","englishName":"Yang Shangkun","birth":[1907,8,3],"death":[1998,9,14],"female":0,"category":2,"role":"中华人民共和国主席","score":147,"fame":154,"talents":["条理性","领导力","协商"],"qid":"Q377935","source":"https://en.wikipedia.org/wiki/Yang_Shangkun","basis":"长期党政、军队工作与国家主席任职的影响。"},
-  {"id":100000000116,"name":"李鹏","englishName":"Li Peng","birth":[1928,10,20],"death":[2019,7,22],"female":0,"category":2,"role":"国务院总理","score":150,"fame":158,"talents":["条理性","领导力","协商"],"qid":"Q18301","source":"https://en.wikipedia.org/wiki/Li_Peng","basis":"总理任职、基础设施与重大政治经济决策的影响。"},
-  {"id":100000000117,"name":"朱镕基","englishName":"Zhu Rongji","birth":[1928,10,23],"death":[2026,8,12],"female":0,"category":2,"role":"国务院总理","score":157,"fame":162,"talents":["条理性","预判","协商"],"qid":"Q18285","source":"https://en.wikipedia.org/wiki/Zhu_Rongji","basis":"财税、金融、国企改革与加入世界贸易组织的影响。"},
-  {"id":100000000118,"name":"温家宝","englishName":"Wen Jiabao","birth":[1942,9,15],"death":null,"female":0,"category":2,"role":"国务院总理","score":153,"fame":160,"talents":["条理性","协商","说服力"],"qid":"Q16628","source":"https://en.wikipedia.org/wiki/Wen_Jiabao","basis":"十年政府经济、民生和公共事务管理的影响。"},
-  {"id":100000000119,"name":"李克强","englishName":"Li Keqiang","birth":[1955,7,3],"death":[2023,10,27],"female":0,"category":2,"role":"国务院总理","score":151,"fame":158,"talents":["条理性","协商","预判"],"qid":"Q18111","source":"https://en.wikipedia.org/wiki/Li_Keqiang","basis":"十年总理任职与经济行政管理的影响。"},
-  {"id":100000000120,"name":"李强","englishName":"Li Qiang","birth":[1959,7,null],"death":null,"female":0,"category":2,"role":"国务院总理","score":146,"fame":153,"talents":["条理性","协商","领导力"],"qid":"Q4414390","source":"https://en.wikipedia.org/wiki/Li_Qiang","basis":"全国性政府职务与地方行政经历；任职仍在继续，采用保守暂定值。"},
-  {"id":100000000201,"name":"唐纳德·特朗普","englishName":"Donald Trump","birth":[1946,6,14],"death":null,"female":0,"category":2,"role":"美国总统","score":165,"fame":176,"talents":["领导力","协商","说服力"],"qid":"Q22686","source":"https://en.wikipedia.org/wiki/Donald_Trump","basis":"媒体传播、美国政治及国际政策的广泛影响。","country":"US","place":"美国","region":"美洲"},
-  {"id":100000000202,"name":"乔·拜登","englishName":"Joe Biden","birth":[1942,11,20],"death":null,"female":0,"category":2,"role":"美国总统","score":153,"fame":167,"talents":["领导力","协商","说服力"],"qid":"Q6279","source":"https://en.wikipedia.org/wiki/Joe_Biden","basis":"长期联邦任职、总统政策与国际事务参与。","country":"US","place":"美国","region":"美洲"},
-  {"id":100000000203,"name":"贝拉克·奥巴马","englishName":"Barack Obama","birth":[1961,8,4],"death":null,"female":0,"category":2,"role":"美国总统","score":163,"fame":174,"talents":["领导力","协商","说服力"],"qid":"Q76","source":"https://en.wikipedia.org/wiki/Barack_Obama","basis":"两届总统任职、政治象征性与国际知名度。","country":"US","place":"美国","region":"美洲"},
-  {"id":100000000204,"name":"乔治·沃克·布什","englishName":"George W. Bush","birth":[1946,7,6],"death":null,"female":0,"category":2,"role":"美国总统","score":154,"fame":169,"talents":["领导力","协商","说服力"],"qid":"Q207","source":"https://en.wikipedia.org/wiki/George_W._Bush","basis":"两届总统任职及战争、反恐与全球安全政策的影响。","country":"US","place":"美国","region":"美洲"},
-  {"id":100000000205,"name":"比尔·克林顿","englishName":"Bill Clinton","birth":[1946,8,19],"death":null,"female":0,"category":2,"role":"美国总统","score":154,"fame":169,"talents":["领导力","协商","说服力"],"qid":"Q1124","source":"https://en.wikipedia.org/wiki/Bill_Clinton","basis":"两届总统任职、经济全球化与国际事务的影响。","country":"US","place":"美国","region":"美洲"},
-  {"id":100000000206,"name":"弗拉基米尔·普京","englishName":"Vladimir Putin","birth":[1952,10,7],"death":null,"female":0,"category":2,"role":"俄罗斯总统","score":166,"fame":175,"talents":["领导力","协商","说服力"],"qid":"Q7747","source":"https://en.wikipedia.org/wiki/Vladimir_Putin","basis":"长期国家领导职务及全球地缘政治、战争与安全格局的影响。","country":"RU","place":"俄罗斯","region":"欧洲"},
-  {"id":100000000207,"name":"安格拉·默克尔","englishName":"Angela Merkel","birth":[1954,7,17],"death":null,"female":1,"category":2,"role":"德国总理","score":160,"fame":169,"talents":["领导力","协商","说服力"],"qid":"Q567","source":"https://en.wikipedia.org/wiki/Angela_Merkel","basis":"十六年总理任职与欧洲及国际事务的持续影响。","country":"DE","place":"德国","region":"欧洲"},
-  {"id":100000000208,"name":"埃马纽埃尔·马克龙","englishName":"Emmanuel Macron","birth":[1977,12,21],"death":null,"female":0,"category":2,"role":"法国总统","score":154,"fame":164,"talents":["领导力","协商","说服力"],"qid":"Q3052772","source":"https://en.wikipedia.org/wiki/Emmanuel_Macron","basis":"法国国家治理、欧洲政策与国际外交的影响。","country":"FR","place":"法国","region":"欧洲"},
-  {"id":100000000209,"name":"基尔·斯塔默","englishName":"Keir Starmer","birth":[1962,9,2],"death":null,"female":0,"category":2,"role":"英国首相","score":145,"fame":155,"talents":["领导力","协商","说服力"],"qid":"Q6383803","source":"https://en.wikipedia.org/wiki/Keir_Starmer","basis":"英国政府领导职务与政党轮替的影响，采用较保守分值。","country":"GB","place":"英国","region":"欧洲"},
-  {"id":100000000210,"name":"纳伦德拉·莫迪","englishName":"Narendra Modi","birth":[1950,9,17],"death":null,"female":0,"category":2,"role":"印度总理","score":160,"fame":169,"talents":["领导力","协商","说服力"],"qid":"Q1058","source":"https://en.wikipedia.org/wiki/Narendra_Modi","basis":"长期总理任职、印度国内政治与全球事务的影响。","country":"IN","place":"印度","region":"南亚"},
-  {"id":100000000211,"name":"岸田文雄","englishName":"Fumio Kishida","birth":[1957,7,29],"death":null,"female":0,"category":2,"role":"日本首相","score":146,"fame":155,"talents":["领导力","协商","说服力"],"qid":"Q359480","source":"https://en.wikipedia.org/wiki/Fumio_Kishida","basis":"首相任职与外交、安全政策的影响。","country":"JP","place":"日本","region":"东亚"},
-  {"id":100000000212,"name":"高市早苗","englishName":"Sanae Takaichi","birth":[1961,3,7],"death":null,"female":1,"category":2,"role":"日本首相","score":144,"fame":155,"talents":["领导力","协商","说服力"],"qid":"Q1705028","source":"https://en.wikipedia.org/wiki/Sanae_Takaichi","basis":"日本首位女性首相与国家政策影响；近期任职暂定值。","country":"JP","place":"日本","region":"东亚"},
-  {"id":100000000213,"name":"李在明","englishName":"Lee Jae Myung","birth":[1963,12,8],"death":null,"female":0,"category":2,"role":"韩国总统","score":145,"fame":155,"talents":["领导力","协商","说服力"],"qid":"Q12612463","source":"https://en.wikipedia.org/wiki/Lee_Jae_Myung","basis":"地方行政、政党与总统职务的影响；近期任职暂定值。","country":"KR","place":"韩国","region":"东亚","birthNote":"出生日期与户籍登记日期存在不同记载，游戏采用约1963年12月8日。"},
-  {"id":100000000214,"name":"金正恩","englishName":"Kim Jong Un","birth":[1984,1,8],"death":null,"female":0,"category":2,"role":"朝鲜领导人","score":153,"fame":166,"talents":["领导力","协商","说服力"],"qid":"Q56226","source":"https://en.wikipedia.org/wiki/Kim_Jong_Un","basis":"长期领导职务及朝鲜半岛核问题、安全格局的影响。","country":"KP","place":"朝鲜","region":"东亚","birthNote":"出生年份有1982至1984年不同记载，游戏暂用1984年。"},
-  {"id":100000000215,"name":"雷杰普·塔伊普·埃尔多安","englishName":"Recep Tayyip Erdoğan","birth":[1954,2,26],"death":null,"female":0,"category":2,"role":"土耳其总统","score":156,"fame":165,"talents":["领导力","协商","说服力"],"qid":"Q39259","source":"https://en.wikipedia.org/wiki/Recep_Tayyip_Erdoğan","basis":"长期总理与总统任职、区域政治和国际关系的影响。","country":"TR","place":"土耳其","region":"西亚"},
-  {"id":100000000216,"name":"本雅明·内塔尼亚胡","englishName":"Benjamin Netanyahu","birth":[1949,10,21],"death":null,"female":0,"category":2,"role":"以色列总理","score":156,"fame":166,"talents":["领导力","协商","说服力"],"qid":"Q43723","source":"https://en.wikipedia.org/wiki/Benjamin_Netanyahu","basis":"长期政府领导及中东战争、外交与安全政策的影响。","country":"IL","place":"以色列","region":"西亚"},
-  {"id":100000000217,"name":"路易斯·伊纳西奥·卢拉·达席尔瓦","englishName":"Luiz Inácio Lula da Silva","birth":[1945,10,27],"death":null,"female":0,"category":2,"role":"巴西总统","score":155,"fame":164,"talents":["领导力","协商","说服力"],"qid":"Q37181","source":"https://en.wikipedia.org/wiki/Luiz_Inácio_Lula_da_Silva","basis":"多届总统任职、社会经济政策与全球南方外交影响。","country":"BR","place":"巴西","region":"美洲"},
-  {"id":100000000218,"name":"雅伊尔·博索纳罗","englishName":"Jair Bolsonaro","birth":[1955,3,21],"death":null,"female":0,"category":2,"role":"巴西总统","score":149,"fame":159,"talents":["领导力","协商","说服力"],"qid":"Q10304982","source":"https://en.wikipedia.org/wiki/Jair_Bolsonaro","basis":"总统任职、巴西政治及国际公共议题的影响。","country":"BR","place":"巴西","region":"美洲"},
-  {"id":100000000219,"name":"哈维尔·米莱","englishName":"Javier Milei","birth":[1970,10,22],"death":null,"female":0,"category":2,"role":"阿根廷总统","score":146,"fame":158,"talents":["领导力","协商","说服力"],"qid":"Q52395487","source":"https://en.wikipedia.org/wiki/Javier_Milei","basis":"经济政策转向与国际公共讨论的影响；近期任职暂定值。","country":"AR","place":"阿根廷","region":"美洲"},
-  {"id":100000000220,"name":"贾斯廷·特鲁多","englishName":"Justin Trudeau","birth":[1971,12,25],"death":null,"female":0,"category":2,"role":"加拿大总理","score":149,"fame":162,"talents":["领导力","协商","说服力"],"qid":"Q3099714","source":"https://en.wikipedia.org/wiki/Justin_Trudeau","basis":"长期总理任职、国内政策及国际知名度。","country":"CA","place":"加拿大","region":"美洲"},
-  {"id":100000000221,"name":"马克·卡尼","englishName":"Mark Carney","birth":[1965,3,16],"death":null,"female":0,"category":2,"role":"加拿大总理","score":144,"fame":155,"talents":["领导力","协商","说服力"],"qid":"Q192533","source":"https://en.wikipedia.org/wiki/Mark_Carney","basis":"中央银行经历及政府领导职务，任期较短采用暂定值。","country":"CA","place":"加拿大","region":"美洲"},
-  {"id":100000000222,"name":"安东尼·阿尔巴尼斯","englishName":"Anthony Albanese","birth":[1963,3,2],"death":null,"female":0,"category":2,"role":"澳大利亚总理","score":145,"fame":154,"talents":["领导力","协商","说服力"],"qid":"Q335697","source":"https://en.wikipedia.org/wiki/Anthony_Albanese","basis":"政府领导与区域外交的影响。","country":"AU","place":"澳大利亚","region":"大洋洲"},
-  {"id":100000000223,"name":"李显龙","englishName":"Lee Hsien Loong","birth":[1952,2,10],"death":null,"female":0,"category":2,"role":"新加坡总理","score":152,"fame":160,"talents":["领导力","协商","说服力"],"qid":"Q57643","source":"https://en.wikipedia.org/wiki/Lee_Hsien_Loong","basis":"二十年总理任职与国际经贸、区域外交的持续影响。","country":"SG","place":"新加坡","region":"东南亚"},
-  {"id":100000000224,"name":"黄循财","englishName":"Lawrence Wong","birth":[1972,12,18],"death":null,"female":0,"category":2,"role":"新加坡总理","score":144,"fame":153,"talents":["领导力","协商","说服力"],"qid":"Q6504758","source":"https://en.wikipedia.org/wiki/Lawrence_Wong","basis":"财经治理与政府领导职务，任职较短采用暂定值。","country":"SG","place":"新加坡","region":"东南亚"},
-  {"id":100000000225,"name":"佐科·维多多","englishName":"Joko Widodo","birth":[1961,6,21],"death":null,"female":0,"category":2,"role":"印度尼西亚总统","score":151,"fame":159,"talents":["领导力","协商","说服力"],"qid":"Q3318231","source":"https://en.wikipedia.org/wiki/Joko_Widodo","basis":"两届总统任职、基础设施与区域经济影响。","country":"ID","place":"印度尼西亚","region":"东南亚"},
-  {"id":100000000226,"name":"普拉博沃·苏比延多","englishName":"Prabowo Subianto","birth":[1951,10,17],"death":null,"female":0,"category":2,"role":"印度尼西亚总统","score":145,"fame":155,"talents":["领导力","协商","说服力"],"qid":"Q2107268","source":"https://en.wikipedia.org/wiki/Prabowo_Subianto","basis":"军政经历与总统职务的影响；近期任职暂定值。","country":"ID","place":"印度尼西亚","region":"东南亚"},
-  {"id":100000000227,"name":"西里尔·拉马福萨","englishName":"Cyril Ramaphosa","birth":[1952,11,17],"death":null,"female":0,"category":2,"role":"南非总统","score":147,"fame":157,"talents":["领导力","协商","说服力"],"qid":"Q1148669","source":"https://en.wikipedia.org/wiki/Cyril_Ramaphosa","basis":"反种族隔离时期谈判、国家治理与区域事务的影响。","country":"ZA","place":"南非","region":"东非"},
-  {"id":100000000228,"name":"阿卜杜勒-法塔赫·塞西","englishName":"Abdel Fattah el-Sisi","birth":[1954,11,19],"death":null,"female":0,"category":2,"role":"埃及总统","score":149,"fame":158,"talents":["领导力","协商","说服力"],"qid":"Q307871","source":"https://en.wikipedia.org/wiki/Abdel_Fattah_el-Sisi","basis":"长期国家领导职务及北非、中东地区政治影响。","country":"EG","place":"埃及","region":"北非"},
-  {"id":100000000229,"name":"穆罕默德·本·萨勒曼","englishName":"Mohammed bin Salman","birth":[1985,8,31],"death":null,"female":0,"category":2,"role":"沙特阿拉伯首相","score":152,"fame":163,"talents":["领导力","协商","说服力"],"qid":"Q6892571","source":"https://en.wikipedia.org/wiki/Mohammed_bin_Salman","basis":"政府领导、经济转型与地区外交和安全政策的影响。","country":"SA","place":"沙特阿拉伯","region":"西亚"},
-  {"id":100000000230,"name":"谢赫·哈西娜","englishName":"Sheikh Hasina","birth":[1947,9,28],"death":null,"female":1,"category":2,"role":"孟加拉国总理","score":150,"fame":159,"talents":["领导力","协商","说服力"],"qid":"Q52183","source":"https://en.wikipedia.org/wiki/Sheikh_Hasina","basis":"长期政府领导、社会经济与政治局势的影响。","country":"BD","place":"孟加拉国","region":"南亚"},
+  {"id":100000000101,"name":"毛泽东","englishName":"Mao Zedong","birth":[1893,12,26],"death":[1976,9,9],"female":0,"category":2,"role":"中华人民共和国主席","score":172,"fame":177,"talents":["领导力","谋略","写作","诗歌","协商","说服力","口才","条理性"],"qid":"Q5816","source":"https://en.wikipedia.org/wiki/Mao_Zedong","basis":"建国及二十世纪政治、军事与思想影响；影响范围包含正面与负面后果。"},
+  {"id":100000000102,"name":"邓小平","englishName":"Deng Xiaoping","birth":[1904,8,22],"death":[1997,2,19],"female":0,"category":2,"role":"中央军委主席","score":170,"fame":173,"talents":["谋略","预判","领导力","协商","说服力","口才","条理性","抗压力"],"qid":"Q16977","source":"https://en.wikipedia.org/wiki/Deng_Xiaoping","basis":"改革开放与经济转型的长期国内外影响。"},
+  {"id":100000000103,"name":"周恩来","englishName":"Zhou Enlai","birth":[1898,3,5],"death":[1976,1,8],"female":0,"category":2,"role":"国务院总理","score":165,"fame":169,"talents":["协商","领导力","语言习得","同理心","冷静","说服力","谋略","口才"],"qid":"Q17410","source":"https://en.wikipedia.org/wiki/Zhou_Enlai","basis":"长期政府组织与外交活动的影响。"},
+  {"id":100000000104,"name":"江泽民","englishName":"Jiang Zemin","birth":[1926,8,17],"death":[2022,11,30],"female":0,"category":2,"role":"中华人民共和国主席","score":160,"fame":165,"talents":["领导力","协商","语言习得","说服力","谋略","口才","条理性","预判"],"qid":"Q16597","source":"https://en.wikipedia.org/wiki/Jiang_Zemin","basis":"长期国家治理、经济发展及国际参与的影响。"},
+  {"id":100000000105,"name":"胡锦涛","englishName":"Hu Jintao","birth":[1942,12,21],"death":null,"female":0,"category":2,"role":"中华人民共和国主席","score":156,"fame":162,"talents":["领导力","协商","条理性","说服力","谋略","口才","预判","抗压力"],"qid":"Q15029","source":"https://en.wikipedia.org/wiki/Hu_Jintao","basis":"十年国家治理与国际事务参与，暂按现有公开经历设定。"},
+  {"id":100000000106,"name":"习近平","englishName":"Xi Jinping","birth":[1953,6,15],"death":null,"female":0,"category":2,"role":"中华人民共和国主席","score":164,"fame":171,"talents":["领导力","谋略","说服力","协商","口才","条理性","预判","抗压力"],"qid":"Q15031","source":"https://en.wikipedia.org/wiki/Xi_Jinping","basis":"长期国家领导职务及全球事务影响；在世人物暂定值。"},
+  {"id":100000000107,"name":"刘少奇","englishName":"Liu Shaoqi","birth":[1898,11,24],"death":[1969,11,12],"female":0,"category":2,"role":"中华人民共和国主席","score":154,"fame":161,"talents":["条理性","领导力","协商","说服力","谋略","口才","预判","抗压力"],"qid":"Q16988","source":"https://en.wikipedia.org/wiki/Liu_Shaoqi","basis":"党政组织、国家主席任职及历史影响。"},
+  {"id":100000000108,"name":"朱德","englishName":"Zhu De","birth":[1886,12,1],"death":[1976,7,6],"female":0,"category":3,"role":"元帅","score":158,"fame":164,"talents":["领导力","谋略","耐力","预判","物资管理","空间推理","冷静","毅力"],"qid":"Q22513","source":"https://en.wikipedia.org/wiki/Zhu_De","basis":"军队建设、军事指挥及国家机构任职的长期影响。"},
+  {"id":100000000109,"name":"宋庆龄","englishName":"Soong Ching-ling","birth":[1893,1,27],"death":[1981,5,29],"female":1,"category":2,"role":"国家名誉主席","score":153,"fame":160,"talents":["协商","说服力","语言习得","同理心","冷静","领导力","谋略","口才"],"qid":"Q17132","source":"https://en.wikipedia.org/wiki/Soong_Ching-ling","basis":"跨时期公共活动、国际交往与国家名誉主席身份。"},
+  {"id":100000000110,"name":"董必武","englishName":"Dong Biwu","birth":[1886,3,5],"death":[1975,4,2],"female":0,"category":2,"role":"国家代主席","score":146,"fame":153,"talents":["条理性","协商","写作","领导力","说服力","谋略","口才","预判"],"qid":"Q968038","source":"https://en.wikipedia.org/wiki/Dong_Biwu","basis":"国家机构、司法工作与代行国家主席职权的影响。"},
+  {"id":100000000111,"name":"华国锋","englishName":"Hua Guofeng","birth":[1921,2,16],"death":[2008,8,20],"female":0,"category":2,"role":"中共中央主席","score":148,"fame":157,"talents":["领导力","协商","条理性","说服力","谋略","口才","预判","抗压力"],"qid":"Q41570","source":"https://en.wikipedia.org/wiki/Hua_Guofeng","basis":"重要政治过渡时期的党政领导职务与影响。"},
+  {"id":100000000112,"name":"胡耀邦","englishName":"Hu Yaobang","birth":[1915,11,20],"death":[1989,4,15],"female":0,"category":2,"role":"中共中央总书记","score":152,"fame":160,"talents":["领导力","说服力","协商","谋略","口才","条理性","预判","抗压力"],"qid":"Q99850","source":"https://en.wikipedia.org/wiki/Hu_Yaobang","basis":"改革初期组织工作、平反工作与政治影响。"},
+  {"id":100000000113,"name":"赵紫阳","englishName":"Zhao Ziyang","birth":[1919,10,17],"death":[2005,1,17],"female":0,"category":2,"role":"中共中央总书记","score":153,"fame":160,"talents":["谋略","预判","协商","领导力","说服力","口才","条理性","抗压力"],"qid":"Q99829","source":"https://en.wikipedia.org/wiki/Zhao_Ziyang","basis":"经济改革、总理及总书记任职的历史影响。"},
+  {"id":100000000114,"name":"李先念","englishName":"Li Xiannian","birth":[1909,6,23],"death":[1992,6,21],"female":0,"category":2,"role":"中华人民共和国主席","score":148,"fame":155,"talents":["条理性","协商","领导力","说服力","谋略","口才","预判","抗压力"],"qid":"Q311413","source":"https://en.wikipedia.org/wiki/Li_Xiannian","basis":"长期财经工作与国家主席任职的影响。"},
+  {"id":100000000115,"name":"杨尚昆","englishName":"Yang Shangkun","birth":[1907,8,3],"death":[1998,9,14],"female":0,"category":2,"role":"中华人民共和国主席","score":147,"fame":154,"talents":["条理性","领导力","协商","说服力","谋略","口才","预判","抗压力"],"qid":"Q377935","source":"https://en.wikipedia.org/wiki/Yang_Shangkun","basis":"长期党政、军队工作与国家主席任职的影响。"},
+  {"id":100000000116,"name":"李鹏","englishName":"Li Peng","birth":[1928,10,20],"death":[2019,7,22],"female":0,"category":2,"role":"国务院总理","score":150,"fame":158,"talents":["条理性","领导力","协商","说服力","谋略","口才","预判","抗压力"],"qid":"Q18301","source":"https://en.wikipedia.org/wiki/Li_Peng","basis":"总理任职、基础设施与重大政治经济决策的影响。"},
+  {"id":100000000117,"name":"朱镕基","englishName":"Zhu Rongji","birth":[1928,10,23],"death":[2026,8,12],"female":0,"category":2,"role":"国务院总理","score":157,"fame":162,"talents":["条理性","预判","协商","数量直觉","逻辑推理","领导力","说服力","谋略"],"qid":"Q18285","source":"https://en.wikipedia.org/wiki/Zhu_Rongji","basis":"财税、金融、国企改革与加入世界贸易组织的影响。"},
+  {"id":100000000118,"name":"温家宝","englishName":"Wen Jiabao","birth":[1942,9,15],"death":null,"female":0,"category":2,"role":"国务院总理","score":153,"fame":160,"talents":["条理性","协商","说服力","同理心","语言习得","冷静","领导力","谋略"],"qid":"Q16628","source":"https://en.wikipedia.org/wiki/Wen_Jiabao","basis":"十年政府经济、民生和公共事务管理的影响。"},
+  {"id":100000000119,"name":"李克强","englishName":"Li Keqiang","birth":[1955,7,3],"death":[2023,10,27],"female":0,"category":2,"role":"国务院总理","score":151,"fame":158,"talents":["条理性","协商","预判","数量直觉","逻辑推理","领导力","说服力","谋略"],"qid":"Q18111","source":"https://en.wikipedia.org/wiki/Li_Keqiang","basis":"十年总理任职与经济行政管理的影响。"},
+  {"id":100000000120,"name":"李强","englishName":"Li Qiang","birth":[1959,7,null],"death":null,"female":0,"category":2,"role":"国务院总理","score":146,"fame":153,"talents":["条理性","协商","领导力","说服力","谋略","口才","预判","抗压力"],"qid":"Q4414390","source":"https://en.wikipedia.org/wiki/Li_Qiang","basis":"全国性政府职务与地方行政经历；任职仍在继续，采用保守暂定值。"},
+  {"id":100000000201,"name":"唐纳德·特朗普","englishName":"Donald Trump","birth":[1946,6,14],"death":null,"female":0,"category":2,"role":"美国总统","score":165,"fame":176,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q22686","source":"https://en.wikipedia.org/wiki/Donald_Trump","basis":"媒体传播、美国政治及国际政策的广泛影响。","country":"US","place":"美国","region":"美洲"},
+  {"id":100000000202,"name":"乔·拜登","englishName":"Joe Biden","birth":[1942,11,20],"death":null,"female":0,"category":2,"role":"美国总统","score":153,"fame":167,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q6279","source":"https://en.wikipedia.org/wiki/Joe_Biden","basis":"长期联邦任职、总统政策与国际事务参与。","country":"US","place":"美国","region":"美洲"},
+  {"id":100000000203,"name":"贝拉克·奥巴马","englishName":"Barack Obama","birth":[1961,8,4],"death":null,"female":0,"category":2,"role":"美国总统","score":163,"fame":174,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q76","source":"https://en.wikipedia.org/wiki/Barack_Obama","basis":"两届总统任职、政治象征性与国际知名度。","country":"US","place":"美国","region":"美洲"},
+  {"id":100000000204,"name":"乔治·沃克·布什","englishName":"George W. Bush","birth":[1946,7,6],"death":null,"female":0,"category":2,"role":"美国总统","score":154,"fame":169,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q207","source":"https://en.wikipedia.org/wiki/George_W._Bush","basis":"两届总统任职及战争、反恐与全球安全政策的影响。","country":"US","place":"美国","region":"美洲"},
+  {"id":100000000205,"name":"比尔·克林顿","englishName":"Bill Clinton","birth":[1946,8,19],"death":null,"female":0,"category":2,"role":"美国总统","score":154,"fame":169,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q1124","source":"https://en.wikipedia.org/wiki/Bill_Clinton","basis":"两届总统任职、经济全球化与国际事务的影响。","country":"US","place":"美国","region":"美洲"},
+  {"id":100000000206,"name":"弗拉基米尔·普京","englishName":"Vladimir Putin","birth":[1952,10,7],"death":null,"female":0,"category":2,"role":"俄罗斯总统","score":166,"fame":175,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q7747","source":"https://en.wikipedia.org/wiki/Vladimir_Putin","basis":"长期国家领导职务及全球地缘政治、战争与安全格局的影响。","country":"RU","place":"俄罗斯","region":"欧洲"},
+  {"id":100000000207,"name":"安格拉·默克尔","englishName":"Angela Merkel","birth":[1954,7,17],"death":null,"female":1,"category":2,"role":"德国总理","score":160,"fame":169,"talents":["领导力","协商","说服力","逻辑推理","冷静","实验设计","谋略","口才"],"qid":"Q567","source":"https://en.wikipedia.org/wiki/Angela_Merkel","basis":"十六年总理任职与欧洲及国际事务的持续影响。","country":"DE","place":"德国","region":"欧洲"},
+  {"id":100000000208,"name":"埃马纽埃尔·马克龙","englishName":"Emmanuel Macron","birth":[1977,12,21],"death":null,"female":0,"category":2,"role":"法国总统","score":154,"fame":164,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q3052772","source":"https://en.wikipedia.org/wiki/Emmanuel_Macron","basis":"法国国家治理、欧洲政策与国际外交的影响。","country":"FR","place":"法国","region":"欧洲"},
+  {"id":100000000209,"name":"基尔·斯塔默","englishName":"Keir Starmer","birth":[1962,9,2],"death":null,"female":0,"category":2,"role":"英国首相","score":145,"fame":155,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q6383803","source":"https://en.wikipedia.org/wiki/Keir_Starmer","basis":"英国政府领导职务与政党轮替的影响，采用较保守分值。","country":"GB","place":"英国","region":"欧洲"},
+  {"id":100000000210,"name":"纳伦德拉·莫迪","englishName":"Narendra Modi","birth":[1950,9,17],"death":null,"female":0,"category":2,"role":"印度总理","score":160,"fame":169,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q1058","source":"https://en.wikipedia.org/wiki/Narendra_Modi","basis":"长期总理任职、印度国内政治与全球事务的影响。","country":"IN","place":"印度","region":"南亚"},
+  {"id":100000000211,"name":"岸田文雄","englishName":"Fumio Kishida","birth":[1957,7,29],"death":null,"female":0,"category":2,"role":"日本首相","score":146,"fame":155,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q359480","source":"https://en.wikipedia.org/wiki/Fumio_Kishida","basis":"首相任职与外交、安全政策的影响。","country":"JP","place":"日本","region":"东亚"},
+  {"id":100000000212,"name":"高市早苗","englishName":"Sanae Takaichi","birth":[1961,3,7],"death":null,"female":1,"category":2,"role":"日本首相","score":144,"fame":155,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q1705028","source":"https://en.wikipedia.org/wiki/Sanae_Takaichi","basis":"日本首位女性首相与国家政策影响；近期任职暂定值。","country":"JP","place":"日本","region":"东亚"},
+  {"id":100000000213,"name":"李在明","englishName":"Lee Jae Myung","birth":[1963,12,8],"death":null,"female":0,"category":2,"role":"韩国总统","score":145,"fame":155,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q12612463","source":"https://en.wikipedia.org/wiki/Lee_Jae_Myung","basis":"地方行政、政党与总统职务的影响；近期任职暂定值。","country":"KR","place":"韩国","region":"东亚","birthNote":"出生日期与户籍登记日期存在不同记载，游戏采用约1963年12月8日。"},
+  {"id":100000000214,"name":"金正恩","englishName":"Kim Jong Un","birth":[1984,1,8],"death":null,"female":0,"category":2,"role":"朝鲜领导人","score":153,"fame":166,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q56226","source":"https://en.wikipedia.org/wiki/Kim_Jong_Un","basis":"长期领导职务及朝鲜半岛核问题、安全格局的影响。","country":"KP","place":"朝鲜","region":"东亚","birthNote":"出生年份有1982至1984年不同记载，游戏暂用1984年。"},
+  {"id":100000000215,"name":"雷杰普·塔伊普·埃尔多安","englishName":"Recep Tayyip Erdoğan","birth":[1954,2,26],"death":null,"female":0,"category":2,"role":"土耳其总统","score":156,"fame":165,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q39259","source":"https://en.wikipedia.org/wiki/Recep_Tayyip_Erdoğan","basis":"长期总理与总统任职、区域政治和国际关系的影响。","country":"TR","place":"土耳其","region":"西亚"},
+  {"id":100000000216,"name":"本雅明·内塔尼亚胡","englishName":"Benjamin Netanyahu","birth":[1949,10,21],"death":null,"female":0,"category":2,"role":"以色列总理","score":156,"fame":166,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q43723","source":"https://en.wikipedia.org/wiki/Benjamin_Netanyahu","basis":"长期政府领导及中东战争、外交与安全政策的影响。","country":"IL","place":"以色列","region":"西亚"},
+  {"id":100000000217,"name":"路易斯·伊纳西奥·卢拉·达席尔瓦","englishName":"Luiz Inácio Lula da Silva","birth":[1945,10,27],"death":null,"female":0,"category":2,"role":"巴西总统","score":155,"fame":164,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q37181","source":"https://en.wikipedia.org/wiki/Luiz_Inácio_Lula_da_Silva","basis":"多届总统任职、社会经济政策与全球南方外交影响。","country":"BR","place":"巴西","region":"美洲"},
+  {"id":100000000218,"name":"雅伊尔·博索纳罗","englishName":"Jair Bolsonaro","birth":[1955,3,21],"death":null,"female":0,"category":2,"role":"巴西总统","score":149,"fame":159,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q10304982","source":"https://en.wikipedia.org/wiki/Jair_Bolsonaro","basis":"总统任职、巴西政治及国际公共议题的影响。","country":"BR","place":"巴西","region":"美洲"},
+  {"id":100000000219,"name":"哈维尔·米莱","englishName":"Javier Milei","birth":[1970,10,22],"death":null,"female":0,"category":2,"role":"阿根廷总统","score":146,"fame":158,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q52395487","source":"https://en.wikipedia.org/wiki/Javier_Milei","basis":"经济政策转向与国际公共讨论的影响；近期任职暂定值。","country":"AR","place":"阿根廷","region":"美洲"},
+  {"id":100000000220,"name":"贾斯廷·特鲁多","englishName":"Justin Trudeau","birth":[1971,12,25],"death":null,"female":0,"category":2,"role":"加拿大总理","score":149,"fame":162,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q3099714","source":"https://en.wikipedia.org/wiki/Justin_Trudeau","basis":"长期总理任职、国内政策及国际知名度。","country":"CA","place":"加拿大","region":"美洲"},
+  {"id":100000000221,"name":"马克·卡尼","englishName":"Mark Carney","birth":[1965,3,16],"death":null,"female":0,"category":2,"role":"加拿大总理","score":144,"fame":155,"talents":["领导力","协商","说服力","数量直觉","逻辑推理","条理性","谋略","口才"],"qid":"Q192533","source":"https://en.wikipedia.org/wiki/Mark_Carney","basis":"中央银行经历及政府领导职务，任期较短采用暂定值。","country":"CA","place":"加拿大","region":"美洲"},
+  {"id":100000000222,"name":"安东尼·阿尔巴尼斯","englishName":"Anthony Albanese","birth":[1963,3,2],"death":null,"female":0,"category":2,"role":"澳大利亚总理","score":145,"fame":154,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q335697","source":"https://en.wikipedia.org/wiki/Anthony_Albanese","basis":"政府领导与区域外交的影响。","country":"AU","place":"澳大利亚","region":"大洋洲"},
+  {"id":100000000223,"name":"李显龙","englishName":"Lee Hsien Loong","birth":[1952,2,10],"death":null,"female":0,"category":2,"role":"新加坡总理","score":152,"fame":160,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q57643","source":"https://en.wikipedia.org/wiki/Lee_Hsien_Loong","basis":"二十年总理任职与国际经贸、区域外交的持续影响。","country":"SG","place":"新加坡","region":"东南亚"},
+  {"id":100000000224,"name":"黄循财","englishName":"Lawrence Wong","birth":[1972,12,18],"death":null,"female":0,"category":2,"role":"新加坡总理","score":144,"fame":153,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q6504758","source":"https://en.wikipedia.org/wiki/Lawrence_Wong","basis":"财经治理与政府领导职务，任职较短采用暂定值。","country":"SG","place":"新加坡","region":"东南亚"},
+  {"id":100000000225,"name":"佐科·维多多","englishName":"Joko Widodo","birth":[1961,6,21],"death":null,"female":0,"category":2,"role":"印度尼西亚总统","score":151,"fame":159,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q3318231","source":"https://en.wikipedia.org/wiki/Joko_Widodo","basis":"两届总统任职、基础设施与区域经济影响。","country":"ID","place":"印度尼西亚","region":"东南亚"},
+  {"id":100000000226,"name":"普拉博沃·苏比延多","englishName":"Prabowo Subianto","birth":[1951,10,17],"death":null,"female":0,"category":2,"role":"印度尼西亚总统","score":145,"fame":155,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q2107268","source":"https://en.wikipedia.org/wiki/Prabowo_Subianto","basis":"军政经历与总统职务的影响；近期任职暂定值。","country":"ID","place":"印度尼西亚","region":"东南亚"},
+  {"id":100000000227,"name":"西里尔·拉马福萨","englishName":"Cyril Ramaphosa","birth":[1952,11,17],"death":null,"female":0,"category":2,"role":"南非总统","score":147,"fame":157,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q1148669","source":"https://en.wikipedia.org/wiki/Cyril_Ramaphosa","basis":"反种族隔离时期谈判、国家治理与区域事务的影响。","country":"ZA","place":"南非","region":"东非"},
+  {"id":100000000228,"name":"阿卜杜勒-法塔赫·塞西","englishName":"Abdel Fattah el-Sisi","birth":[1954,11,19],"death":null,"female":0,"category":2,"role":"埃及总统","score":149,"fame":158,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q307871","source":"https://en.wikipedia.org/wiki/Abdel_Fattah_el-Sisi","basis":"长期国家领导职务及北非、中东地区政治影响。","country":"EG","place":"埃及","region":"北非"},
+  {"id":100000000229,"name":"穆罕默德·本·萨勒曼","englishName":"Mohammed bin Salman","birth":[1985,8,31],"death":null,"female":0,"category":2,"role":"沙特阿拉伯首相","score":152,"fame":163,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q6892571","source":"https://en.wikipedia.org/wiki/Mohammed_bin_Salman","basis":"政府领导、经济转型与地区外交和安全政策的影响。","country":"SA","place":"沙特阿拉伯","region":"西亚"},
+  {"id":100000000230,"name":"谢赫·哈西娜","englishName":"Sheikh Hasina","birth":[1947,9,28],"death":null,"female":1,"category":2,"role":"孟加拉国总理","score":150,"fame":159,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"qid":"Q52183","source":"https://en.wikipedia.org/wiki/Sheikh_Hasina","basis":"长期政府领导、社会经济与政治局势的影响。","country":"BD","place":"孟加拉国","region":"南亚"},
 ];
-const localLeaderById=new Map(LOCAL_LEADERS.map(person=>[person.id,person]));
-const supportedPersonId=id=>id===BUFFETT_ID||localLeaderById.has(id)||(id>=1&&id<=TOTAL);
+const LOCAL_NOTABLES = [
+  {"name":"孙中山","score":168,"role":"革命先行者","basis":"共和革命与近代国家建设的代表性贡献。","occupation":"POLITICIAN","category":2,"talents":["领导力","协商","说服力","谋略","口才","条理性","预判","抗压力"],"group":"公共事务","qid":"Q8573","source":"https://en.wikipedia.org/wiki/Sun_Yat-sen","id":100000000301,"englishName":"Sun Yat-sen","birth":[1866,11,12],"death":[1925,3,12],"female":0,"fame":167},
+  {"name":"李大钊","score":157,"role":"思想家","basis":"马克思主义传播与早期政治组织的代表性贡献。","occupation":"PHILOSOPHER","category":1,"talents":["抽象思维","逻辑推理","写作","类比能力","长期记忆","教学","协商","专注力"],"group":"公共事务","qid":"Q378036","source":"https://en.wikipedia.org/wiki/Li_Dazhao","id":100000000302,"englishName":"Li Dazhao","birth":[1889,10,29],"death":[1927,4,28],"female":0,"fame":156},
+  {"name":"陈独秀","score":155,"role":"思想家","basis":"新文化运动与早期政治组织的代表性贡献。","occupation":"PHILOSOPHER","category":1,"talents":["抽象思维","逻辑推理","写作","类比能力","长期记忆","教学","协商","专注力"],"group":"公共事务","qid":"Q369681","source":"https://www.shda.gov.cn/dawh/zdjq/202509/t20250919_74944.html","id":100000000303,"englishName":"Chen Duxiu","birth":[1879,10,9],"death":[1942,5,27],"female":0,"fame":154},
+  {"name":"黄兴","score":153,"role":"革命家","basis":"辛亥革命的组织与军事活动的代表性贡献。","occupation":"MILITARY PERSONNEL","category":3,"talents":["谋略","领导力","预判","物资管理","空间推理","冷静","毅力","抗压力"],"group":"公共事务","qid":"Q706842","source":"https://www.mod.gov.cn/2018gfbztlbmb/2018-04/21/content_4810076.htm","id":100000000304,"englishName":"Huang Xing","birth":[1874,10,25],"death":[1916,10,31],"female":0,"fame":152},
+  {"name":"蔡锷","score":153,"role":"将领","basis":"护国运动与近代军事的代表性贡献。","occupation":"MILITARY PERSONNEL","category":3,"talents":["谋略","领导力","预判","物资管理","空间推理","冷静","毅力","抗压力"],"group":"公共事务","qid":"Q702808","source":"https://en.wikipedia.org/wiki/Cai_E","id":100000000305,"englishName":"Cai E","birth":[1882,12,18],"death":[1916,11,8],"female":0,"fame":152},
+  {"name":"秋瑾","score":154,"role":"革命家与作家","basis":"革命活动与妇女解放倡议的代表性贡献。","occupation":"WRITER","category":6,"talents":["写作","词汇量","讲故事","想象力","长期记忆","同理心","创意联想","语法感"],"group":"公共事务","qid":"Q465324","source":"https://en.wikipedia.org/wiki/Qiu_Jin","id":100000000306,"englishName":"Qiu Jin","birth":[1875,11,8],"death":[1907,7,15],"female":1,"fame":153},
+  {"name":"贺龙","score":153,"role":"元帅","basis":"军事组织与体育事业的代表性贡献。","occupation":"MILITARY PERSONNEL","category":3,"talents":["谋略","领导力","预判","物资管理","空间推理","冷静","毅力","抗压力"],"group":"公共事务","qid":"Q700713","source":"https://cpc.people.com.cn/daohang/n/2013/0226/c357263-20606992.html","id":100000000307,"englishName":"He Long","birth":[1896,3,22],"death":[1969,6,9],"female":0,"fame":152},
+  {"name":"刘伯承","score":158,"role":"元帅","basis":"军事指挥与军事教育的代表性贡献。","occupation":"MILITARY PERSONNEL","category":3,"talents":["谋略","领导力","预判","物资管理","空间推理","冷静","毅力","抗压力"],"group":"公共事务","qid":"Q701507","source":"https://en.wikipedia.org/wiki/Liu_Bocheng","id":100000000308,"englishName":"Liu Bocheng","birth":[1892,12,4],"death":[1986,10,7],"female":0,"fame":157},
+  {"name":"彭德怀","score":160,"role":"元帅","basis":"军事指挥与国防建设的代表性贡献。","occupation":"MILITARY PERSONNEL","category":3,"talents":["谋略","领导力","预判","物资管理","空间推理","冷静","毅力","抗压力"],"group":"公共事务","qid":"Q381823","source":"https://en.wikipedia.org/wiki/Peng_Dehuai","id":100000000309,"englishName":"Peng Dehuai","birth":[1898,10,24],"death":[1974,11,29],"female":0,"fame":159},
+  {"name":"陈毅","score":155,"role":"元帅与外交家","basis":"军事指挥与外交事务的代表性贡献。","occupation":"MILITARY PERSONNEL","category":3,"talents":["谋略","领导力","预判","物资管理","空间推理","冷静","毅力","抗压力"],"group":"公共事务","qid":"Q188408","source":"https://en.wikipedia.org/wiki/Chen_Yi_%28marshal%29","id":100000000310,"englishName":"Chen Yi","birth":[1901,8,26],"death":[1972,1,6],"female":0,"fame":154},
+  {"name":"叶剑英","score":156,"role":"元帅","basis":"军事与国家公共事务的代表性贡献。","occupation":"MILITARY PERSONNEL","category":3,"talents":["谋略","领导力","预判","物资管理","空间推理","冷静","毅力","抗压力"],"group":"公共事务","qid":"Q504372","source":"https://en.wikipedia.org/wiki/Ye_Jianying","id":100000000311,"englishName":"Ye Jianying","birth":[1897,4,28],"death":[1986,10,22],"female":0,"fame":155},
+  {"name":"聂荣臻","score":158,"role":"元帅","basis":"国防科技组织与军事建设的代表性贡献。","occupation":"MILITARY PERSONNEL","category":3,"talents":["谋略","领导力","预判","物资管理","空间推理","冷静","毅力","抗压力"],"group":"公共事务","qid":"Q701453","source":"https://en.wikipedia.org/wiki/Nie_Rongzhen","id":100000000312,"englishName":"Nie Rongzhen","birth":[1899,12,29],"death":[1992,5,14],"female":0,"fame":157},
+  {"name":"钱学森","score":169,"role":"航天科学家","basis":"航天工程与工程控制论的代表性贡献。","occupation":"ENGINEER","category":0,"talents":["空间推理","测量","实验设计","几何","逻辑推理","条理性","专注力","合作性"],"group":"科学与医学","qid":"Q333500","source":"https://en.wikipedia.org/wiki/Qian_Xuesen","id":100000000313,"englishName":"Qian Xuesen","birth":[1911,12,11],"death":[2009,10,31],"female":0,"fame":168},
+  {"name":"邓稼先","score":164,"role":"核物理学家","basis":"核武器理论设计的代表性贡献。","occupation":"PHYSICIST","category":0,"talents":["逻辑推理","实验设计","抽象思维","数量直觉","空间推理","专注力","类比能力","毅力"],"group":"科学与医学","qid":"Q5256919","source":"https://en.wikipedia.org/wiki/Deng_Jiaxian","id":100000000314,"englishName":"Deng Jiaxian","birth":[1924,6,25],"death":[1986,7,29],"female":0,"fame":163},
+  {"name":"于敏","score":165,"role":"核物理学家","basis":"氢弹理论与核物理的代表性贡献。","occupation":"PHYSICIST","category":0,"talents":["逻辑推理","实验设计","抽象思维","数量直觉","空间推理","专注力","类比能力","毅力"],"group":"科学与医学","qid":"Q8059948","source":"https://en.wikipedia.org/wiki/Yu_Min_%28physicist%29","id":100000000315,"englishName":"Yu Min","birth":[1926,8,16],"death":[2019,1,16],"female":0,"fame":164},
+  {"name":"钱三强","score":160,"role":"核物理学家","basis":"核物理研究与科研组织的代表性贡献。","occupation":"PHYSICIST","category":0,"talents":["逻辑推理","实验设计","抽象思维","数量直觉","空间推理","专注力","类比能力","毅力"],"group":"科学与医学","qid":"Q3357687","source":"https://en.wikipedia.org/wiki/Qian_Sanqiang","id":100000000316,"englishName":"Qian Sanqiang","birth":[1913,10,16],"death":[1992,6,28],"female":0,"fame":159},
+  {"name":"郭永怀","score":160,"role":"力学家","basis":"空气动力学与国防工程的代表性贡献。","occupation":"ENGINEER","category":0,"talents":["空间推理","测量","实验设计","几何","逻辑推理","条理性","专注力","合作性"],"group":"科学与医学","qid":"Q1555112","source":"https://en.wikipedia.org/wiki/Guo_Yonghuai","id":100000000317,"englishName":"Guo Yonghuai","birth":[1909,4,4],"death":[1968,12,5],"female":0,"fame":159},
+  {"name":"王淦昌","score":160,"role":"核物理学家","basis":"粒子探测与核物理的代表性贡献。","occupation":"PHYSICIST","category":0,"talents":["逻辑推理","实验设计","抽象思维","数量直觉","空间推理","专注力","类比能力","毅力"],"group":"科学与医学","qid":"Q709878","source":"https://en.wikipedia.org/wiki/Wang_Ganchang","id":100000000318,"englishName":"Wang Ganchang","birth":[1907,5,28],"death":[1998,12,10],"female":0,"fame":159},
+  {"name":"赵九章","score":157,"role":"地球物理学家","basis":"气象学与卫星科学的代表性贡献。","occupation":"PHYSICIST","category":0,"talents":["逻辑推理","实验设计","抽象思维","数量直觉","空间推理","专注力","类比能力","毅力"],"group":"科学与医学","qid":"Q5956190","source":"https://en.wikipedia.org/wiki/Zhao_Jiuzhang","id":100000000319,"englishName":"Zhao Jiuzhang","birth":[1907,10,15],"death":[1968,10,26],"female":0,"fame":156},
+  {"name":"程开甲","score":158,"role":"核物理学家","basis":"核试验技术与理论的代表性贡献。","occupation":"PHYSICIST","category":0,"talents":["逻辑推理","实验设计","抽象思维","数量直觉","空间推理","专注力","类比能力","毅力"],"group":"科学与医学","qid":"Q1069890","source":"https://en.wikipedia.org/wiki/Cheng_Kaijia","id":100000000320,"englishName":"Cheng Kaijia","birth":[1918,8,3],"death":[2018,11,17],"female":0,"fame":157},
+  {"name":"黄旭华","score":160,"role":"舰船工程师","basis":"核潜艇工程设计的代表性贡献。","occupation":"ENGINEER","category":0,"talents":["空间推理","测量","实验设计","几何","逻辑推理","条理性","专注力","合作性"],"group":"科学与医学","qid":"Q8972150","source":"https://en.wikipedia.org/wiki/Huang_Xuhua","id":100000000321,"englishName":"Huang Xuhua","birth":[1926,3,12],"death":[2025,2,6],"female":0,"fame":159},
+  {"name":"孙家栋","score":160,"role":"航天工程师","basis":"卫星与航天系统工程的代表性贡献。","occupation":"ENGINEER","category":0,"talents":["空间推理","测量","实验设计","几何","逻辑推理","条理性","专注力","合作性"],"group":"科学与医学","qid":"Q986597","source":"https://en.wikipedia.org/wiki/Sun_Jiadong","id":100000000322,"englishName":"Sun Jiadong","birth":[1929,4,8],"death":null,"female":0,"fame":159},
+  {"name":"屠呦呦","score":169,"role":"药学家","basis":"青蒿素发现与抗疟研究的代表性贡献。","occupation":"CHEMIST","category":0,"talents":["实验设计","逻辑推理","细心","草药辨识","规律学习","专注力","耐心","毅力"],"group":"科学与医学","qid":"Q462843","source":"https://en.wikipedia.org/wiki/Tu_Youyou","id":100000000323,"englishName":"Tu Youyou","birth":[1930,12,30],"death":null,"female":1,"fame":168},
+  {"name":"袁隆平","score":168,"role":"农学家","basis":"杂交水稻研究与推广的代表性贡献。","occupation":"BIOLOGIST","category":0,"talents":["实验设计","植物辨识","耕作","细心","专注力","耐心","毅力","教学"],"group":"科学与医学","qid":"Q3141326","source":"https://en.wikipedia.org/wiki/Yuan_Longping","id":100000000324,"englishName":"Yuan Longping","birth":[1930,9,7],"death":[2021,5,22],"female":0,"fame":167},
+  {"name":"钟南山","score":158,"role":"呼吸病学专家","basis":"呼吸系统疾病与公共卫生的代表性贡献。","occupation":"PHYSICIAN","category":0,"talents":["照护","实验设计","视觉搜索","冷静","细心","同理心","教学","专注力"],"group":"科学与医学","qid":"Q9096750","source":"https://en.wikipedia.org/wiki/Zhong_Nanshan","id":100000000325,"englishName":"Zhong Nanshan","birth":[1936,10,20],"death":null,"female":0,"fame":157},
+  {"name":"吴孟超","score":158,"role":"肝胆外科专家","basis":"肝脏外科与医学教育的代表性贡献。","occupation":"PHYSICIAN","category":0,"talents":["手稳","手眼协调","视觉搜索","冷静","细心","同理心","教学","专注力"],"group":"科学与医学","qid":"Q8038938","source":"https://en.wikipedia.org/wiki/Wu_Mengchao","id":100000000326,"englishName":"Wu Mengchao","birth":[1922,8,31],"death":[2021,5,22],"female":0,"fame":157},
+  {"name":"林巧稚","score":159,"role":"妇产科专家","basis":"妇产医学与临床教育的代表性贡献。","occupation":"PHYSICIAN","category":0,"talents":["照护","实验设计","视觉搜索","冷静","细心","同理心","教学","专注力"],"group":"科学与医学","qid":"Q2408998","source":"https://en.wikipedia.org/wiki/Lin_Qiaozhi","id":100000000327,"englishName":"Lin Qiaozhi","birth":[1901,12,23],"death":[1983,4,22],"female":1,"fame":158},
+  {"name":"伍连德","score":160,"role":"公共卫生专家","basis":"鼠疫防治与公共卫生制度的代表性贡献。","occupation":"PHYSICIAN","category":0,"talents":["照护","实验设计","视觉搜索","冷静","细心","同理心","教学","专注力"],"group":"科学与医学","qid":"Q1036871","source":"https://en.wikipedia.org/wiki/Wu_Lien-teh","id":100000000328,"englishName":"Wu Lien-teh","birth":[1879,3,10],"death":[1960,1,21],"female":0,"fame":159,"country":"MY","place":"马来西亚槟城","region":"东南亚"},
+  {"name":"吴健雄","score":167,"role":"实验物理学家","basis":"弱相互作用与宇称实验的代表性贡献。","occupation":"PHYSICIST","category":0,"talents":["逻辑推理","实验设计","抽象思维","数量直觉","空间推理","专注力","类比能力","毅力"],"group":"科学与医学","qid":"Q450317","source":"https://en.wikipedia.org/wiki/Chien-Shiung_Wu","id":100000000329,"englishName":"Chien-Shiung Wu","birth":[1912,5,31],"death":[1997,2,16],"female":1,"fame":166},
+  {"name":"杨振宁","score":174,"role":"理论物理学家","basis":"规范场理论与宇称研究的代表性贡献。","occupation":"PHYSICIST","category":0,"talents":["逻辑推理","实验设计","抽象思维","数量直觉","空间推理","专注力","类比能力","毅力"],"group":"科学与医学","qid":"Q181369","source":"https://en.wikipedia.org/wiki/Yang_Chen-Ning","id":100000000330,"englishName":"Chen Ning Yang","birth":[1922,10,1],"death":[2025,10,18],"female":0,"fame":173},
+  {"name":"李政道","score":170,"role":"理论物理学家","basis":"宇称不守恒与粒子物理的代表性贡献。","occupation":"PHYSICIST","category":0,"talents":["逻辑推理","实验设计","抽象思维","数量直觉","空间推理","专注力","类比能力","毅力"],"group":"科学与医学","qid":"Q183679","source":"https://en.wikipedia.org/wiki/Tsung-Dao_Lee","id":100000000331,"englishName":"Tsung-Dao Lee","birth":[1926,11,24],"death":[2024,8,4],"female":0,"fame":169},
+  {"name":"丁肇中","score":165,"role":"实验物理学家","basis":"粒子发现与高能物理实验的代表性贡献。","occupation":"PHYSICIST","category":0,"talents":["逻辑推理","实验设计","抽象思维","数量直觉","空间推理","专注力","类比能力","毅力"],"group":"科学与医学","qid":"Q192715","source":"https://en.wikipedia.org/wiki/Samuel_C._C._Ting","id":100000000332,"englishName":"Samuel C. C. Ting","birth":[1936,1,27],"death":null,"female":0,"fame":164},
+  {"name":"华罗庚","score":165,"role":"数学家","basis":"解析数论与应用数学的代表性贡献。","occupation":"MATHEMATICIAN","category":0,"talents":["抽象思维","逻辑推理","数量直觉","几何","算术","专注力","类比能力","毅力"],"group":"科学与医学","qid":"Q590111","source":"https://en.wikipedia.org/wiki/Hua_Luogeng","id":100000000333,"englishName":"Hua Luogeng","birth":[1910,11,12],"death":[1985,6,12],"female":0,"fame":164},
+  {"name":"陈景润","score":162,"role":"数学家","basis":"解析数论与哥德巴赫猜想研究的代表性贡献。","occupation":"MATHEMATICIAN","category":0,"talents":["抽象思维","逻辑推理","数量直觉","几何","算术","专注力","类比能力","毅力"],"group":"科学与医学","qid":"Q715284","source":"https://en.wikipedia.org/wiki/Chen_Jingrun","id":100000000334,"englishName":"Chen Jingrun","birth":[1933,5,22],"death":[1996,3,19],"female":0,"fame":161},
+  {"name":"苏步青","score":159,"role":"数学家","basis":"微分几何与数学教育的代表性贡献。","occupation":"MATHEMATICIAN","category":0,"talents":["抽象思维","逻辑推理","数量直觉","几何","算术","专注力","类比能力","毅力"],"group":"科学与医学","qid":"Q323594","source":"https://en.wikipedia.org/wiki/Su_Buqing","id":100000000335,"englishName":"Su Buqing","birth":[1902,9,23],"death":[2003,3,17],"female":0,"fame":158},
+  {"name":"钱伟长","score":159,"role":"力学家","basis":"弹性力学与应用数学的代表性贡献。","occupation":"MATHEMATICIAN","category":0,"talents":["抽象思维","逻辑推理","数量直觉","几何","算术","专注力","类比能力","毅力"],"group":"科学与医学","qid":"Q3755285","source":"https://en.wikipedia.org/wiki/Qian_Weichang","id":100000000336,"englishName":"Qian Weichang","birth":[1912,10,9],"death":[2010,7,30],"female":0,"fame":158},
+  {"name":"竺可桢","score":159,"role":"气象学家","basis":"气象学与物候学的代表性贡献。","occupation":"PHYSICIST","category":0,"talents":["逻辑推理","实验设计","抽象思维","数量直觉","空间推理","专注力","类比能力","毅力"],"group":"科学与医学","qid":"Q3373873","source":"https://en.wikipedia.org/wiki/Chu_Coching","id":100000000337,"englishName":"Zhu Kezhen","birth":[1890,3,7],"death":[1974,2,7],"female":0,"fame":158},
+  {"name":"李四光","score":160,"role":"地质学家","basis":"地质力学与地质调查的代表性贡献。","occupation":"PHYSICIST","category":0,"talents":["逻辑推理","实验设计","抽象思维","数量直觉","空间推理","专注力","类比能力","毅力"],"group":"科学与医学","qid":"Q707276","source":"https://en.wikipedia.org/wiki/Li_Siguang","id":100000000338,"englishName":"Li Siguang","birth":[1889,10,26],"death":[1971,4,29],"female":0,"fame":159},
+  {"name":"茅以升","score":159,"role":"桥梁工程师","basis":"桥梁建设与工程教育的代表性贡献。","occupation":"ENGINEER","category":0,"talents":["空间推理","测量","实验设计","几何","逻辑推理","条理性","专注力","合作性"],"group":"科学与医学","qid":"Q6753608","source":"https://en.wikipedia.org/wiki/Mao_Yisheng","id":100000000339,"englishName":"Mao Yisheng","birth":[1896,1,9],"death":[1989,11,12],"female":0,"fame":158},
+  {"name":"詹天佑","score":160,"role":"铁路工程师","basis":"铁路勘测与工程建设的代表性贡献。","occupation":"ENGINEER","category":0,"talents":["空间推理","测量","实验设计","几何","逻辑推理","条理性","专注力","合作性"],"group":"科学与医学","qid":"Q1397430","source":"https://en.wikipedia.org/wiki/Zhan_Tianyou","id":100000000340,"englishName":"Zhan Tianyou","birth":[1861,4,26],"death":[1919,4,24],"female":0,"fame":159},
+  {"name":"侯德榜","score":158,"role":"化学工程师","basis":"制碱工艺与化学工业的代表性贡献。","occupation":"CHEMIST","category":0,"talents":["实验设计","逻辑推理","细心","测量","规律学习","专注力","耐心","毅力"],"group":"科学与医学","qid":"Q2489789","source":"https://en.wikipedia.org/wiki/Hou_Debang","id":100000000341,"englishName":"Hou Debang","birth":[1890,8,9],"death":[1974,8,26],"female":0,"fame":157},
+  {"name":"黄大年","score":154,"role":"地球物理学家","basis":"深地探测与地球物理技术的代表性贡献。","occupation":"PHYSICIST","category":0,"talents":["逻辑推理","实验设计","抽象思维","数量直觉","空间推理","专注力","类比能力","毅力"],"group":"科学与医学","qid":"Q37627601","source":"https://zh.wikipedia.org/wiki/黄大年","id":100000000342,"englishName":"Huang Danian","birth":[1958,8,28],"death":[2017,1,8],"female":0,"fame":153},
+  {"name":"南仁东","score":159,"role":"天文学家","basis":"大型射电望远镜工程的代表性贡献。","occupation":"ASTRONOMER","category":0,"talents":["天文观测","测量","实验设计","空间推理","逻辑推理","专注力","细心","合作性"],"group":"科学与医学","qid":"Q40602579","source":"https://en.wikipedia.org/wiki/Nan_Rendong","id":100000000343,"englishName":"Nan Rendong","birth":[1945,2,19],"death":[2017,9,15],"female":0,"fame":158},
+  {"name":"鲁迅","score":170,"role":"作家","basis":"现代文学与社会思想的代表性贡献。","occupation":"WRITER","category":6,"talents":["写作","词汇量","讲故事","想象力","长期记忆","同理心","创意联想","语法感"],"group":"文学与教育","qid":"Q23114","source":"https://en.wikipedia.org/wiki/Lu_Xun","id":100000000344,"englishName":"Lu Xun","birth":[1881,9,25],"death":[1936,10,19],"female":0,"fame":169},
+  {"name":"胡适","score":160,"role":"学者","basis":"白话文运动与学术研究的代表性贡献。","occupation":"PHILOSOPHER","category":1,"talents":["抽象思维","逻辑推理","写作","类比能力","长期记忆","教学","协商","专注力"],"group":"文学与教育","qid":"Q47667","source":"https://edata.nlpi.edu.tw/CNH/Personage/personage.aspx?ID=0000022","id":100000000345,"englishName":"Hu Shih","birth":[1891,12,17],"death":[1962,2,24],"female":0,"fame":159},
+  {"name":"蔡元培","score":162,"role":"教育家","basis":"现代大学与教育改革的代表性贡献。","occupation":"EDUCATOR","category":6,"talents":["教学","同理心","口才","条理性","写作","协商","耐心","领导力"],"group":"文学与教育","qid":"Q19796","source":"https://en.wikipedia.org/wiki/Cai_Yuanpei","id":100000000346,"englishName":"Cai Yuanpei","birth":[1868,1,11],"death":[1940,3,5],"female":0,"fame":161},
+  {"name":"陶行知","score":160,"role":"教育家","basis":"生活教育与普及教育的代表性贡献。","occupation":"EDUCATOR","category":6,"talents":["教学","同理心","口才","条理性","写作","协商","耐心","领导力"],"group":"文学与教育","qid":"Q105576","source":"https://en.wikipedia.org/wiki/Tao_Xingzhi","id":100000000347,"englishName":"Tao Xingzhi","birth":[1891,10,18],"death":[1946,7,25],"female":0,"fame":159},
+  {"name":"陈嘉庚","score":159,"role":"教育事业倡导者","basis":"兴学办学与公共公益的代表性贡献。","occupation":"EDUCATOR","category":6,"talents":["教学","同理心","口才","条理性","写作","协商","耐心","领导力"],"group":"文学与教育","qid":"Q709049","source":"https://en.wikipedia.org/wiki/Tan_Kah_Kee","id":100000000348,"englishName":"Tan Kah Kee","birth":[1874,10,21],"death":[1961,8,12],"female":0,"fame":158},
+  {"name":"张伯苓","score":157,"role":"教育家","basis":"南开办学与现代教育的代表性贡献。","occupation":"EDUCATOR","category":6,"talents":["教学","同理心","口才","条理性","写作","协商","耐心","领导力"],"group":"文学与教育","qid":"Q5975131","source":"https://en.wikipedia.org/wiki/Chang_Po-ling","id":100000000349,"englishName":"Zhang Boling","birth":[1876,4,5],"death":[1951,2,23],"female":0,"fame":156},
+  {"name":"梁启超","score":164,"role":"思想家","basis":"近代思想与史学研究的代表性贡献。","occupation":"PHILOSOPHER","category":1,"talents":["抽象思维","逻辑推理","写作","类比能力","长期记忆","教学","协商","专注力"],"group":"文学与教育","qid":"Q379836","source":"https://en.wikipedia.org/wiki/Liang_Qichao","id":100000000350,"englishName":"Liang Qichao","birth":[1873,2,23],"death":[1929,1,19],"female":0,"fame":163},
+  {"name":"王国维","score":162,"role":"国学学者","basis":"文学批评与古史研究的代表性贡献。","occupation":"HISTORIAN","category":6,"talents":["文献整理","长期记忆","逻辑推理","写作","语言习得","细心","教学","专注力"],"group":"文学与教育","qid":"Q707376","source":"https://en.wikipedia.org/wiki/Wang_Guowei","id":100000000351,"englishName":"Wang Guowei","birth":[1877,12,2],"death":[1927,6,2],"female":0,"fame":161},
+  {"name":"陈寅恪","score":163,"role":"历史学家","basis":"历史考证与文史研究的代表性贡献。","occupation":"HISTORIAN","category":6,"talents":["文献整理","长期记忆","逻辑推理","写作","语言习得","细心","教学","专注力"],"group":"文学与教育","qid":"Q714824","source":"https://en.wikipedia.org/wiki/Chen_Yinke","id":100000000352,"englishName":"Chen Yinke","birth":[1890,7,3],"death":[1969,10,7],"female":0,"fame":162},
+  {"name":"冯友兰","score":160,"role":"哲学家","basis":"中国哲学史研究的代表性贡献。","occupation":"PHILOSOPHER","category":1,"talents":["抽象思维","逻辑推理","写作","类比能力","长期记忆","教学","协商","专注力"],"group":"文学与教育","qid":"Q557220","source":"https://en.wikipedia.org/wiki/Feng_Youlan","id":100000000353,"englishName":"Feng Youlan","birth":[1895,12,4],"death":[1990,11,26],"female":0,"fame":159},
+  {"name":"梁漱溟","score":157,"role":"思想家","basis":"文化哲学与乡村建设的代表性贡献。","occupation":"PHILOSOPHER","category":1,"talents":["抽象思维","逻辑推理","写作","类比能力","长期记忆","教学","协商","专注力"],"group":"文学与教育","qid":"Q1167488","source":"https://en.wikipedia.org/wiki/Liang_Shuming","id":100000000354,"englishName":"Liang Shuming","birth":[1893,10,18],"death":[1988,6,23],"female":0,"fame":156},
+  {"name":"叶圣陶","score":156,"role":"作家与教育家","basis":"现代文学与语文教育的代表性贡献。","occupation":"EDUCATOR","category":6,"talents":["教学","同理心","口才","条理性","写作","协商","耐心","领导力"],"group":"文学与教育","qid":"Q282412","source":"https://en.wikipedia.org/wiki/Ye_Shengtao","id":100000000355,"englishName":"Ye Shengtao","birth":[1894,10,28],"death":[1988,2,16],"female":0,"fame":155},
+  {"name":"冰心","score":157,"role":"作家","basis":"散文与儿童文学的代表性贡献。","occupation":"WRITER","category":6,"talents":["写作","词汇量","讲故事","想象力","长期记忆","同理心","创意联想","语法感"],"group":"文学与教育","qid":"Q374757","source":"https://en.wikipedia.org/wiki/Bing_Xin","id":100000000356,"englishName":"Bing Xin","birth":[1900,10,5],"death":[1999,2,28],"female":1,"fame":156},
+  {"name":"老舍","score":163,"role":"作家","basis":"现代小说与戏剧的代表性贡献。","occupation":"WRITER","category":6,"talents":["写作","词汇量","讲故事","想象力","长期记忆","同理心","创意联想","语法感"],"group":"文学与教育","qid":"Q315167","source":"https://en.wikipedia.org/wiki/Lao_She","id":100000000357,"englishName":"Lao She","birth":[1899,2,3],"death":[1966,8,24],"female":0,"fame":162},
+  {"name":"巴金","score":163,"role":"作家","basis":"现代小说与散文的代表性贡献。","occupation":"WRITER","category":6,"talents":["写作","词汇量","讲故事","想象力","长期记忆","同理心","创意联想","语法感"],"group":"文学与教育","qid":"Q13005","source":"https://en.wikipedia.org/wiki/Ba_Jin","id":100000000358,"englishName":"Ba Jin","birth":[1904,11,25],"death":[2005,10,17],"female":0,"fame":162},
+  {"name":"茅盾","score":162,"role":"作家","basis":"现代小说与文学批评的代表性贡献。","occupation":"WRITER","category":6,"talents":["写作","词汇量","讲故事","想象力","长期记忆","同理心","创意联想","语法感"],"group":"文学与教育","qid":"Q358494","source":"https://en.wikipedia.org/wiki/Mao_Dun","id":100000000359,"englishName":"Mao Dun","birth":[1896,7,4],"death":[1981,3,27],"female":0,"fame":161},
+  {"name":"沈从文","score":162,"role":"作家","basis":"乡土文学与物质文化研究的代表性贡献。","occupation":"WRITER","category":6,"talents":["写作","词汇量","讲故事","想象力","长期记忆","同理心","创意联想","语法感"],"group":"文学与教育","qid":"Q559264","source":"https://en.wikipedia.org/wiki/Shen_Congwen","id":100000000360,"englishName":"Shen Congwen","birth":[1902,12,28],"death":[1988,5,10],"female":0,"fame":161},
+  {"name":"朱自清","score":158,"role":"作家","basis":"现代散文与语文教育的代表性贡献。","occupation":"WRITER","category":6,"talents":["写作","词汇量","讲故事","想象力","长期记忆","同理心","创意联想","语法感"],"group":"文学与教育","qid":"Q618396","source":"https://en.wikipedia.org/wiki/Zhu_Ziqing","id":100000000361,"englishName":"Zhu Ziqing","birth":[1898,11,22],"death":[1948,8,12],"female":0,"fame":157},
+  {"name":"钱钟书","score":163,"role":"学者与作家","basis":"文学创作与比较文学的代表性贡献。","occupation":"WRITER","category":6,"talents":["写作","词汇量","讲故事","想象力","长期记忆","同理心","创意联想","翻译"],"group":"文学与教育","qid":"Q559750","source":"https://en.wikipedia.org/wiki/Qian_Zhongshu","id":100000000362,"englishName":"Qian Zhongshu","birth":[1910,11,21],"death":[1998,12,19],"female":0,"fame":162},
+  {"name":"杨绛","score":158,"role":"作家与翻译家","basis":"散文创作与文学翻译的代表性贡献。","occupation":"WRITER","category":6,"talents":["写作","词汇量","讲故事","想象力","长期记忆","同理心","创意联想","翻译"],"group":"文学与教育","qid":"Q715121","source":"https://en.wikipedia.org/wiki/Yang_Jiang","id":100000000363,"englishName":"Yang Jiang","birth":[1911,7,17],"death":[2016,5,25],"female":1,"fame":157},
+  {"name":"季羡林","score":158,"role":"语言学家","basis":"梵学与中外文化交流研究的代表性贡献。","occupation":"HISTORIAN","category":6,"talents":["文献整理","长期记忆","逻辑推理","写作","语言习得","细心","教学","翻译"],"group":"文学与教育","qid":"Q714228","source":"https://en.wikipedia.org/wiki/Ji_Xianlin","id":100000000364,"englishName":"Ji Xianlin","birth":[1911,8,6],"death":[2009,7,11],"female":0,"fame":157},
+  {"name":"莫言","score":164,"role":"作家","basis":"当代小说创作的代表性贡献。","occupation":"WRITER","category":6,"talents":["写作","词汇量","讲故事","想象力","长期记忆","同理心","创意联想","语法感"],"group":"文学与教育","qid":"Q8998","source":"https://en.wikipedia.org/wiki/Mo_Yan","id":100000000365,"englishName":"Mo Yan","birth":[1955,2,17],"death":null,"female":0,"fame":163,"birthNote":"出生日期有不同记载，本卡暂采用1955年2月17日。"},
+  {"name":"丁玲","score":155,"role":"作家","basis":"现代小说与女性写作的代表性贡献。","occupation":"WRITER","category":6,"talents":["写作","词汇量","讲故事","想象力","长期记忆","同理心","创意联想","语法感"],"group":"文学与教育","qid":"Q255500","source":"https://en.wikipedia.org/wiki/Ding_Ling","id":100000000366,"englishName":"Ding Ling","birth":[1904,10,12],"death":[1986,3,4],"female":1,"fame":154},
+  {"name":"萧红","score":157,"role":"作家","basis":"现代小说与乡土叙事的代表性贡献。","occupation":"WRITER","category":6,"talents":["写作","词汇量","讲故事","想象力","长期记忆","同理心","创意联想","语法感"],"group":"文学与教育","qid":"Q464825","source":"https://en.wikipedia.org/wiki/Xiao_Hong","id":100000000367,"englishName":"Xiao Hong","birth":[1911,6,1],"death":[1942,1,22],"female":1,"fame":156},
+  {"name":"郑振铎","score":156,"role":"作家与学者","basis":"文学史与文化遗产保护的代表性贡献。","occupation":"HISTORIAN","category":6,"talents":["文献整理","长期记忆","逻辑推理","写作","语言习得","细心","教学","专注力"],"group":"文学与教育","qid":"Q6124178","source":"https://en.wikipedia.org/wiki/Zheng_Zhenduo","id":100000000368,"englishName":"Zheng Zhenduo","birth":[1898,12,19],"death":[1958,10,17],"female":0,"fame":155},
+  {"name":"徐悲鸿","score":162,"role":"画家","basis":"绘画创作与美术教育的代表性贡献。","occupation":"PAINTER","category":6,"talents":["绘画","审美力","色彩辨别","手眼协调","空间推理","创意联想","书法","专注力"],"group":"艺术与建筑","qid":"Q714152","source":"https://en.wikipedia.org/wiki/Xu_Beihong","id":100000000369,"englishName":"Xu Beihong","birth":[1895,7,19],"death":[1953,9,26],"female":0,"fame":161},
+  {"name":"齐白石","score":166,"role":"画家","basis":"中国画与篆刻的代表性贡献。","occupation":"PAINTER","category":6,"talents":["绘画","审美力","色彩辨别","手眼协调","空间推理","创意联想","书法","专注力"],"group":"艺术与建筑","qid":"Q369608","source":"https://en.wikipedia.org/wiki/Qi_Baishi","id":100000000370,"englishName":"Qi Baishi","birth":[1864,1,1],"death":[1957,9,16],"female":0,"fame":165},
+  {"name":"张大千","score":164,"role":"画家","basis":"中国画与泼彩艺术的代表性贡献。","occupation":"PAINTER","category":6,"talents":["绘画","审美力","色彩辨别","手眼协调","空间推理","创意联想","书法","专注力"],"group":"艺术与建筑","qid":"Q163298","source":"https://en.wikipedia.org/wiki/Chang_Dai-chien","id":100000000371,"englishName":"Zhang Daqian","birth":[1899,5,10],"death":[1983,4,2],"female":0,"fame":163},
+  {"name":"傅抱石","score":160,"role":"画家","basis":"山水画与美术研究的代表性贡献。","occupation":"PAINTER","category":6,"talents":["绘画","审美力","色彩辨别","手眼协调","空间推理","创意联想","书法","专注力"],"group":"艺术与建筑","qid":"Q1472354","source":"https://en.wikipedia.org/wiki/Fu_Baoshi","id":100000000372,"englishName":"Fu Baoshi","birth":[1904,10,5],"death":[1965,9,29],"female":0,"fame":159},
+  {"name":"潘天寿","score":159,"role":"画家","basis":"中国画与美术教育的代表性贡献。","occupation":"PAINTER","category":6,"talents":["绘画","审美力","色彩辨别","手眼协调","空间推理","创意联想","书法","专注力"],"group":"艺术与建筑","qid":"Q3272835","source":"https://en.wikipedia.org/wiki/Pan_Tianshou","id":100000000373,"englishName":"Pan Tianshou","birth":[1897,3,14],"death":[1971,9,5],"female":0,"fame":158},
+  {"name":"黄宾虹","score":160,"role":"画家","basis":"山水画与笔墨研究的代表性贡献。","occupation":"PAINTER","category":6,"talents":["绘画","审美力","色彩辨别","手眼协调","空间推理","创意联想","书法","专注力"],"group":"艺术与建筑","qid":"Q715837","source":"https://en.wikipedia.org/wiki/Huang_Binhong","id":100000000374,"englishName":"Huang Binhong","birth":[1865,1,27],"death":[1955,3,25],"female":0,"fame":159},
+  {"name":"梅兰芳","score":165,"role":"京剧表演艺术家","basis":"京剧表演与戏曲传播的代表性贡献。","occupation":"ACTOR","category":6,"talents":["歌唱","舞蹈","节奏感","身体协调","情绪感知","长期记忆","审美力","专注力"],"group":"艺术与建筑","qid":"Q526989","source":"https://en.wikipedia.org/wiki/Mei_Lanfang","id":100000000375,"englishName":"Mei Lanfang","birth":[1894,10,22],"death":[1961,8,8],"female":0,"fame":164},
+  {"name":"冼星海","score":160,"role":"作曲家","basis":"现代音乐与合唱创作的代表性贡献。","occupation":"COMPOSER","category":6,"talents":["作曲","节奏感","音高辨识","和声感","乐器演奏","创意联想","想象力","专注力"],"group":"艺术与建筑","qid":"Q677426","source":"https://en.wikipedia.org/wiki/Xian_Xinghai","id":100000000376,"englishName":"Xian Xinghai","birth":[1905,6,13],"death":[1945,10,30],"female":0,"fame":159},
+  {"name":"聂耳","score":159,"role":"作曲家","basis":"现代歌曲创作的代表性贡献。","occupation":"COMPOSER","category":6,"talents":["作曲","节奏感","音高辨识","和声感","乐器演奏","创意联想","想象力","专注力"],"group":"艺术与建筑","qid":"Q527143","source":"https://en.wikipedia.org/wiki/Nie_Er","id":100000000377,"englishName":"Nie Er","birth":[1912,2,14],"death":[1935,7,17],"female":0,"fame":158},
+  {"name":"林徽因","score":157,"role":"建筑学者与作家","basis":"建筑研究与文化遗产保护的代表性贡献。","occupation":"ARCHITECT","category":6,"talents":["营造","空间推理","制图","测量","文献整理","审美力","绘画","写作"],"group":"艺术与建筑","qid":"Q467140","source":"https://en.wikipedia.org/wiki/Lin_Huiyin","id":100000000378,"englishName":"Lin Huiyin","birth":[1904,6,10],"death":[1955,4,1],"female":1,"fame":156},
+];
+const LOCAL_PEOPLE=[...LOCAL_LEADERS,...LOCAL_NOTABLES];
+// Fixed milestone roster: all 20 Chinese leaders, two existing cards, and 78 new figures.
+const CHINA_GREATS_IDS=new Set([...LOCAL_LEADERS.filter(p=>p.id>=100000000101&&p.id<=100000000120).map(p=>p.id),CHIANG_ID,84029381114,...LOCAL_NOTABLES.map(p=>p.id)]);
+const localPersonById=new Map(LOCAL_PEOPLE.map(person=>[person.id,person]));
+const supportedPersonId=id=>id===BUFFETT_ID||localPersonById.has(id)||(id>=1&&id<=TOTAL);
 const HISTORICAL_ROWS=HISTORICAL_ROWS_ALL.filter(row=>row[7]!==null);
 HISTORICAL_ROWS.push([88202537867,"蒋介石",3,"统帅",22653,10,31,23703,4,"中国","东亚","CN",0,0,"Q16574",[[214,637,4],[203,873,4],[190,18427,3],[211,53681,3],[215,2137486,2],[217,3864219,2],[86,103728451,1],[78,257913682,1]],"Chiang Kai-shek",65,42]);
 HISTORICAL_OCCUPATIONS.set(CHIANG_ID,'MILITARY PERSONNEL');
 HISTORICAL_ROWS.push([BUFFETT_ID,"沃伦·巴菲特",6,"投资家",23167,8,30,24323,12,"美国","美洲","US",0,0,"Q47213",[],"Warren Buffett",52,75,1]);
 HISTORICAL_OCCUPATIONS.set(BUFFETT_ID,'BUSINESSPERSON');
-for(const person of LOCAL_LEADERS){
+for(const person of LOCAL_PEOPLE){
   const [year,month,day]=person.birth,death=person.death;
   HISTORICAL_ROWS.push([person.id,person.name,person.category,person.role,year*12+month-1,month,day,
     death?death[0]*12+death[1]-1:null,death?.[1]??null,person.place??'中国',person.region??'东亚',person.country??'CN',person.female,0,person.qid,[],person.englishName,50,50,death?.[2]]);
-  HISTORICAL_OCCUPATIONS.set(person.id,person.category===3?'MILITARY PERSONNEL':'POLITICIAN');
+  HISTORICAL_OCCUPATIONS.set(person.id,person.occupation??(person.category===3?'MILITARY PERSONNEL':'POLITICIAN'));
 }
 const HISTORICAL_OCCUPATION_CODES=HISTORICAL_OCCUPATION_CODES_ALL.filter((_,i)=>HISTORICAL_ROWS_ALL[i][7]!==null);
 const HISTORICAL_FAME_ORDER=HISTORICAL_FAME_ORDER_ALL.filter(id=>HISTORICAL_ROWS.some(row=>row[0]===id));
@@ -4678,8 +4761,8 @@ const HISTORICAL_EDITORIAL_TALENTS = {
 };
 
 // Editorial talent ranks are game values; no claim of a measured historical ranking.
-for(const person of LOCAL_LEADERS){
-  const ranks=person.score>=160?[800,6000,30000]:[6000,30000,150000];
+for(const person of LOCAL_PEOPLE){
+  const ranks=person.score>=160?[800,6000,30000,150000,800000,2000000,7000000,20000000]:[6000,30000,150000,600000,1500000,5000000,12000000,30000000];
   HISTORICAL_EDITORIAL_TALENTS[person.id]=person.talents.map((name,i)=>[name,ranks[i],216]);
 }
 
@@ -5036,7 +5119,7 @@ function historicalIdentity(row){
   if(country==='EG'&&birth<650)profile=birth<-330?'egypt':'nileLate';
   if(country==='US'||country==='CA'||country==='AU'||country==='NZ')profile='north';
   const life=deathMonth===null?null:Math.max(1,deathMonth-birthMonth-(deathDay!==undefined&&deathDay<birthDay?1:0));
-  const maxAge=life===null?Math.max(0,localLeaderById.has(id)?LEADER_DATA_MONTH-birthMonth:Math.min(PRESENT_MONTH-birthMonth,59*12)):life-1;
+  const maxAge=life===null?Math.max(0,localPersonById.has(id)?LEADER_DATA_MONTH-birthMonth:Math.min(PRESENT_MONTH-birthMonth,59*12)):life-1;
   const historical={
     category:HISTORICAL_CATEGORIES[categoryIndex],categoryIndex,title:plainTitle(title),originalName,qid,country,birthDetail,birthDay,deathDetail,looksEstimate,happyEstimate,
     occupation:HISTORICAL_OCCUPATIONS.get(id),
@@ -5138,7 +5221,7 @@ function famousPool(categoryIndex,occupation){
 const FAMOUS_MERIT_BY_NAME={"Pope John Paul II":3,"Pope Gregory I":3,"Pope Benedict XVI":3,"Pope Innocent III":3,"Pope Leo I":3,"Pope Sylvester II":3,"Lee Kuan Yew":3,"Otto von Bismarck":3,"Alfred the Great":3,"Chandragupta Maurya":3,"Abbas the Great":3,"Nader Shah":3,"Ivan III of Russia":3,"Yongle Emperor":3,"Emperor Wen of Sui":3,"Emperor Guangwu of Han":3,"Songtsen Gampo":3,"Pachacuti":3,"Shaka":3,"Sundiata Keita":3,"Jayavarman VII":3,"Bayinnaung":3,"Kamehameha I":3,"Nurhaci":3,"Sargon of Akkad":3,"Gustav I of Sweden":3,"Menelik II":3,"Toussaint Louverture":3,"José de San Martín":3,"Alexander Hamilton":3,"Jawaharlal Nehru":3,"Julius Nyerere":3,"Kwame Nkrumah":3,"Václav Havel":3,"Helmut Kohl":3,"Willy Brandt":3,"Charles X Gustav of Sweden":3,"Aurangzeb":3,"Shah Jahan":3,"Emperor Xuanzong of Tang":3,"Tipu Sultan":3,"Babur":3,"Anawrahta":3,"Osei Tutu I":3,"Emperor Gia Long":3,"Queen Nzinga":3,"Ismail I":3,"Simón Bolívar":3,"Mustafa Kemal Atatürk":3,"Charles de Gaulle":3,"Franklin D. Roosevelt":3,"Thomas Jefferson":3,"Elizabeth I of England":3,"Catherine the Great":3,"Kublai Khan":3,"Hongwu Emperor":3,"Kangxi Emperor":3,"Emperor Wu of Han":3,"Emperor Gaozu of Han":3,"Wu Zetian":3,"Ögedei Khan":3,"Möngke Khan":3,"Harun al-Rashid":3,"Justinian I":3,"Basil II":3,"Trajan":3,"Hadrian":3,"Marcus Aurelius":3,"Constantine the Great":3,"Frederick the Great":3,"Maria Theresa":3,"Gustavus Adolphus of Sweden":3,"Louis XIV of France":3,"Henry VIII":3,"Charles V, Holy Roman Emperor":3,"Philip II of Macedon":3,"Darius the Great":3,"Ramesses II":3,"Hammurabi":3,"Cleopatra":3,"Augustus":4,"Deng Xiaoping":3,"Alexander Suvorov":3,"Helmuth von Moltke the Elder":3,"Epaminondas":3,"Arthur Wellesley, 1st Duke of Wellington":3,"Võ Nguyên Giáp":3,"Konstantin Rokossovsky":3,"Saigō Takamori":3,"Louis-Nicolas Davout":3,"Narses":3,"Minamoto no Yoshitsune":3,"Takeda Shingen":3,"Uesugi Kenshin":3,"Zhang Fei":3,"Koxinga":3,"Aleksandr Vasilevsky":3,"Michiel de Ruyter":3,"Henri de La Tour d'Auvergne, Viscount of Turenne":3,"Louis, Grand Condé":3,"Maurice de Saxe":3,"Tōgō Heihachirō":3,"Trần Hưng Đạo":3,"Huo Qubing":3,"Wei Qing":3,"Li Jing (Tang dynasty)":3,"Guo Ziyi":3,"Xu Da":3,"Bai Qi":3,"Li Mu":3,"Han Shizhong":3,"Yu Qian":3,"John Churchill, 1st Duke of Marlborough":3,"Raimondo Montecuccoli":3,"Bertrand du Guesclin":3,"Eulji Mundeok":3,"Amr ibn al-As":3,"Sa'd ibn Abi Waqqas":3,"Tariq ibn Ziyad":3,"Muhammad bin Qasim":3,"Hamilcar Barca":3,"Stilicho":3,"Robert E. Lee":3,"Chester W. Nimitz":3,"Lian Po":3,"Tian Dan":3,"Li Guang":3,"Zhou Yu":3,"Lu Xun (Eastern Wu)":3,"Zhao Yun":3,"Ma Chao":3,"Zhang Liao":3,"Huang Zhong":3,"Meng Tian":3,"Ban Chao":3,"Wu Qi":3,"Sanada Yukimura":3,"Date Masamune":3,"Miyamoto Musashi":3,"Simo Häyhä":3,"Ahmad Shah Massoud":3,"Omar Mukhtar":3,"Abd el-Krim":3,"Crazy Horse":3,"Sitting Bull":3,"Geronimo":3,"Baji Rao I":3,"Jan Karol Chodkiewicz":3,"Pyotr Bagration":3,"Dragut":3,"Joseph Radetzky von Radetz":3,"Gebhard Leberecht von Blücher":3,"André Masséna":3,"Jean Lannes":3,"Michel Ney":3,"Zhang Juzheng":3,"Guan Zhong":3,"Shang Yang":3,"Li Si":3,"Xiao He":3,"Fang Xuanling":3,"Wei Zheng":3,"Di Renjie":3,"Yelü Chucai":3,"Zeng Guofan":3,"Zuo Zongtang":3,"Li Hongzhang":3,"Nizam al-Mulk":3,"Jean-Baptiste Colbert":3,"Klemens von Metternich":3,"Charles Maurice de Talleyrand-Périgord":3,"Sokollu Mehmed Pasha":3,"Köprülü Mehmed Pasha":3,"Pargalı Ibrahim Pasha":3,"Thomas Cromwell":3,"Camillo Benso":3,"Jean Monnet":3,"Ōkubo Toshimichi":3,"Kido Takayoshi":3,"Iwakura Tomomi":3,"Amir Kabir":3,"Pyotr Stolypin":3,"Sergei Witte":3,"Jeong Do-jeon":3,"Yi I":3,"Yao Chong":3,"Raja Todar Mal":3,"William Pitt the Younger":3,"Maximilien de Béthune, Duke of Sully":3,"Anne Robert Jacques Turgot":3,"Jacques Necker":3,"Joseph Fouché":3,"Henry Kissinger":3,"George Marshall":3,"Mutsu Munemitsu":3,"Sima Yi":3,"Cardinal Richelieu":3,"Jules Mazarin":3,"Benjamin Franklin":3,"Scipio Africanus":3,"Belisarius":3,"Khalid ibn al-Walid":3,"Georgy Zhukov":3,"Erich von Manstein":3,"Erwin Rommel":3,"Prince Eugene of Savoy":3,"Mikhail Kutuzov":3,"Khayr al-Din Barbarossa":3,"Yue Fei":3,"Qi Jiguang":3,"Yi Sun-sin":3,"Ulysses S. Grant":3,"Oda Nobunaga":3,"Tokugawa Ieyasu":3,"Toyotomi Hideyoshi":3,"Xiang Yu":3,"Cao Cao":3,"Guan Yu":3,"Zheng He":3,"Lü Bu":3,"Liu Bei":3,"Sun Quan":3,"Cao Pi":3,"Cao Zhi":3,"Queen Victoria":2,"Elizabeth II":2,"George VI":2,"Franz Joseph I of Austria":2,"Louis XVI of France":2,"Charles I of England":2,"James VI and I":2,"George III of the United Kingdom":2,"Charles II of England":2,"Wilhelm II, German Emperor":2,"Anne, Queen of Great Britain":2,"John, King of England":2,"Richard III of England":2,"Nicholas II of Russia":2,"Francis II, Holy Roman Emperor":2,"Napoleon III":2,"Hirohito":2,"Tiberius":2,"Claudius":2,"Bhumibol Adulyadej":2,"Mohammad Reza Pahlavi":2,"Kim Il-sung":2,"Saddam Hussein":2,"Muammar Gaddafi":2,"Nikita Khrushchev":2,"Boris Yeltsin":2,"Silvio Berlusconi":2,"Jimmy Carter":2,"George H. W. Bush":2,"John F. Kennedy":2,"Alain Delon":2,"Brigitte Bardot":2,"Marlene Dietrich":2,"Audrey Hepburn":2,"Marlon Brando":2,"Richard Harris":2,"James Stewart":2,"Richard Burton":2,"Jean-Paul Belmondo":2,"Patrick Swayze":2,"Louis de Funès":2,"Robin Williams":2,"Marilyn Monroe":2,"Claudia Cardinale":2,"Romy Schneider":2,"Gina Lollobrigida":2,"Debbie Reynolds":2,"Elizabeth Taylor":2,"Bud Spencer":2,"Paul Newman":2,"Charles Bronson":2,"Sean Connery":2,"Yul Brynner":2,"Gene Hackman":2,"Marcello Mastroianni":2,"Mary Pickford":2,"Sarah Bernhardt":2,"Humphrey Bogart":2,"Greta Garbo":2,"Ingrid Bergman":2,"James Dean":2,"Hedy Lamarr":2,"Andrew the Apostle":2,"Matthew the Apostle":2,"Saint Nicholas":2,"James, son of Zebedee":2,"Mark the Evangelist":2,"James, brother of Jesus":2,"Saint Stephen":2,"Thomas the Apostle":2,"Luke the Evangelist":2,"John the Baptist":2,"Saint Peter":2,"Martin of Tours":2,"Anthony of Padua":2,"Justin Martyr":2,"Pocahontas":2,"Anne Frank":2,"Edgar de Wahl":2,"Howard Carter":2,"Draco":2,"Deborah":2,"Roland":2,"Hattori Hanzō":2,"Charlotte Corday":2,"Erich Mielke":2,"Benedict Arnold":2,"Sejanus":2,"Hafizullah Amin":2,"Lon Nol":2,"Erich Honecker":2,"Walter Ulbricht":2,"Todor Zhivkov":2,"Lucrezia Borgia":2,"Marie de' Medici":2,"Margaret of Valois":2,"Axel von Fersen the Younger":2,"Eugène de Beauharnais":2,"Empress Matilda":2,"Edward VII":2,"Albert, Prince Consort":2,"Heshen":2,"Aristotle Onassis":2,"Joseph Goebbels":2,"Karl Dönitz":2,"Wilhelm Keitel":2,"Alfred Jodl":2,"Joachim von Ribbentrop":2,"Lavrentiy Beria":2,"Ernst Röhm":2,"Cesare Borgia":2,"Emperor Taishō":2,"Emperor Meiji":2,"Victor Emmanuel II of Italy":2,"Harald Bluetooth":2,"Leif Erikson":2,"Erik the Red":2,"Vercingetorix":2,"Spartacus":2,"William Wallace":2,"Giacomo Casanova":2,"Howard Hughes":2,"Ivan the Terrible":2,"Hatshepsut":2,"Musa I of Mali":2,"Haile Selassie":2,"Pope Francis":2,"Tutankhamun":1,"Caligula":1,"Commodus":1,"Nero":1,"Kim Jong-il":1,"Nicolae Ceaușescu":1,"Ferdinand Marcos":1,"Pol Pot":1,"Leonid Brezhnev":1,"Saparmurat Niyazov":1,"Ivana Trump":1,"Grace Kelly":1,"Mata Hari":1,"Bernie Madoff":1,"O. J. Simpson":1,"Alois Hitler":1,"Carlo Buonaparte":1,"Lady Jane Grey":1,"Marie Antoinette":1,"Prince Philip, Duke of Edinburgh":1,"Rudolf, Crown Prince of Austria":1,"Archduke Franz Ferdinand of Austria":1,"Harold Harefoot":1,"Princess Alice of Battenberg":1,"Alexandra Feodorovna":1,"Queen Elizabeth The Queen Mother":1,"Marie Thérèse of France":1,"Grand Duchess Anastasia Nikolaevna of Russia":1,"Princess Sophie of Bavaria":1,"Margot Honecker":1,"Nicu Ceaușescu":1,"Sophia of Prussia":1,"Jean-Bédel Bokassa":1,"Francisco Macías Nguema":1,"Ieng Thirith":1,"Ieng Sary":1,"Son Sen":1,"Ratko Mladić":1,"Alexandre de Beauharnais":1,"Liu Shan":1,"Toyotomi Hideyori":1,"Babrak Karmal":1,"Pope John Paul I":1,"Pope Urban VII":1,"Pope Leo XI":1,"Pope Pius III":1,"Pope Pius VIII":1,"Saint Timothy":1,"Jude the Apostle":1,"Matthias the Apostle":1,"Saint Lucy":1,"Saint Valentine":1,"Saint Lawrence":1,"Pope Linus":1,"Jesus":4,"Muhammad":4,"Gautama Buddha":4,"Confucius":4,"Napoleon":4,"Albert Einstein":4,"Isaac Newton":4,"Leonardo da Vinci":4,"William Shakespeare":4,"Alexander the Great":4,"Qin Shi Huang":4,"Genghis Khan":4,"Julius Caesar":4,"Karl Marx":4,"Aristotle":4,"Charles Darwin":4,"Plato":4,"Socrates":4,"Ludwig van Beethoven":4,"Wolfgang Amadeus Mozart":4,"Galileo Galilei":4,"Marie Curie":4,"Laozi":4,"Pablo Picasso":4,"Michelangelo":4,"Nikola Tesla":4,"Nicolaus Copernicus":4,"Li Bai":4,"Zhuge Liang":4,"Emperor Taizong of Tang":4,"Homer":4,"Archimedes":4,"Sun Tzu":4,"Sima Qian":4,"Du Fu":4,"Su Shi":4,"Johann Sebastian Bach":4,"Immanuel Kant":4,"Leo Tolstoy":4,"Dante Alighieri":4,"René Descartes":4,"Charlemagne":4,"Alan Turing":4,"Johann Wolfgang von Goethe":4,"Fyodor Dostoevsky":4,"Raphael":4,"Rembrandt":4,"Hannibal":4,"Cyrus the Great":4,"Euclid":4,"Wang Xizhi":4,"Gottfried Wilhelm Leibniz":4,"Carl Friedrich Gauss":4,"Johannes Kepler":4,"Leonhard Euler":4,"James Clerk Maxwell":4,"Michael Faraday":4,"Mahatma Gandhi":4,"Abraham Lincoln":4,"George Washington":4,"Thomas Aquinas":4,"Avicenna":4,"Max Planck":4,"Niels Bohr":4,"Ibn al-Haytham":4,"Al-Khwarizmi":4,"Miguel de Cervantes":4,"Peter the Great":4,"Akbar":4,"Ashoka":4,"Mehmed the Conqueror":4,"Suleiman the Magnificent":4,"Saladin":4,"Timur":4,"Antoine Lavoisier":4,"Louis Pasteur":4,"Dmitri Mendeleev":4,"Adam Smith":4,"Friedrich Nietzsche":4,"Georg Wilhelm Friedrich Hegel":4,"Bernhard Riemann":4,"Han Xin":4,"Henri Poincaré":4,"Pierre-Simon Laplace":4,"David Hilbert":4,"John von Neumann":4,"Srinivasa Ramanujan":4,"Kurt Gödel":4,"Richard Feynman":4,"Werner Heisenberg":4,"Erwin Schrödinger":4,"Paul Dirac":4,"Emmy Noether":4,"Sejong the Great":4,"Subutai":4,"Nelson Mandela":4,"Winston Churchill":4,"Martin Luther":4,"Sigmund Freud":4,"Vincent van Gogh":4,"Claude Monet":4,"Frédéric Chopin":4,"Victor Hugo":4,"Ernest Rutherford":4,"Enrico Fermi":4,"Joseph-Louis Lagrange":4};
 const famousMeritCache=new Map();
 function famousMerit(id){
-  if(localLeaderById.has(id))return localLeaderById.get(id).score>=160?4:3;
+  if(localPersonById.has(id))return localPersonById.get(id).score>=160?4:3;
   if(id===CHIANG_ID||id===BUFFETT_ID)return 4;
   if(famousMeritCache.has(id))return famousMeritCache.get(id);
   const row=historicalById.get(id),order=famousOrder(id);
@@ -5272,7 +5355,7 @@ const historicalFame=new Map(HISTORICAL_FAME_ORDER.map((id,i)=>[
 ]));
 historicalFame.set(BUFFETT_ID,937);
 // Keep the original fame order / denominator unchanged, so older cards keep their scores.
-for(const person of LOCAL_LEADERS)historicalFame.set(person.id,rankForScore(person.fame));
+for(const person of LOCAL_PEOPLE)historicalFame.set(person.id,rankForScore(person.fame));
 const percentileOfRank=rank=>(TOTAL-rank)*100/TOTAL;
 const rankForPercentile=pct=>clamp(Math.round(TOTAL*(1-pct/100)),1,TOTAL);
 const tierForRank=rank=>lastIndexWhere(RARITIES,rarity=>rank<=rarity.threshold);
@@ -5419,7 +5502,7 @@ const HISTORICAL_ATTRIBUTE_BASIS=[
 ];
 const FAMOUS_WARRIORS=new Set(['项羽','吕布','关羽','张飞','赵云','马超','典韦','许褚','李存孝','霍去病','李广','薛仁贵','尉迟恭','秦琼','岳飞','常遇春','斯巴达克斯','列奥尼达一世','阿喀琉斯','亚历山大大帝','理查一世','汉尼拔','冉闵','高长恭','罗成','杨再兴','戚继光','宫本武藏','本多忠胜','真田幸村','源义经','乙支文德','西莫·海耶','萨拉丁','贝尔特朗·杜·盖克兰','威廉·华莱士','罗伯特一世','贞德','圣女贞德','图帕克·阿马鲁']);
 function historicalCardTarget(id,merit){
-  const leader=localLeaderById.get(id);
+  const leader=localPersonById.get(id);
   if(leader)return SCORE_A*SCORE_Q**((leader.score-100)/10);
   if(id===CHIANG_ID)return SCORE_A*SCORE_Q**6.2;
   if(id===BUFFETT_ID)return SCORE_A*SCORE_Q**6.9;
@@ -5500,7 +5583,7 @@ function historicalAttributes(identity,age){
     const rank=raw[i],scoreRank=rank;
     const note=(i===4&&age<16*12)||(i===0&&Array.isArray(custom.body))?null:custom.why?.[i];
     return {name,rank,scoreRank,score:scoreForRank(rank),tier:tierForRank(rank),
-      basis:localLeaderById.has(id)?'本地扩展游戏估值；并非真实智商、健康、相貌或幸福测量。':note??HISTORICAL_ATTRIBUTE_BASIS[i],source:note?custom.source:null};
+      basis:localPersonById.has(id)?'本地扩展游戏估值；并非真实智商、健康、相貌或幸福测量。':note??HISTORICAL_ATTRIBUTE_BASIS[i],source:note?custom.source:null};
   });
   list.targetX=target;
   return list;
@@ -5765,7 +5848,7 @@ const FAMOUS_WISH_BY_CATEGORY=['scientist','philosopher','ruler','general','mini
 const WU_ZETIAN_EMPRESS_WISH=catalogWish('想等陛下身子好些，一家人安安稳稳吃顿饭','famous');
 const CHIANG_WISHES=["希望母亲少为家里的事操心", "想把军事课程学好，早日回国", "希望自己能带好手下的队伍", "希望手下那些将领能真正听从我的调遣", "希望今晚能少收到几封战事失利的电报", "想知道自己究竟是从哪一步开始走错的", "希望手头的事情能一件件安排妥当", "希望有一天还能回故乡看看"].map(text=>catalogWish(text,'famous'));
 function famousWish({id,historical},age,year){
-  if(localLeaderById.has(id))return null;
+  if(localPersonById.has(id))return null;
   const profile=historicalProfile(id);
   if(profile){
     const stage=lastWhere(profile[3],([fromAge])=>age>=fromAge);
@@ -6667,7 +6750,7 @@ const JEWEL_PACKS=new Set(['superRare','mega','gold']);
 function packLook(key){
   const name=String(key).split(':')[0],kind=packKind(key),base=name!=='superRare'&&name.endsWith('Rare')?name.slice(0,-4):name;
   const family=kind.famous?'famous':SYMBOL_PACKS.has(name)?'symbol':PACK_ART[base]?'nation':ERA_ART[base]?'era':JEWEL_PACKS.has(name)?'jewel':'globe';
-  const foil=kind.famous?kind.shelf:name==='gold'?'gold':name==='superRare'||name==='mega'?'purple':kind.shelf==='blue'?'blue':null;
+  const foil=kind.famous?(kind.foil??kind.shelf):name==='gold'?'gold':name==='superRare'||name==='mega'?'purple':kind.shelf==='blue'?'blue':null;
   return {name,base,kind,family,foil};
 }
 const packSpin=key=>{const look=packLook(key);return look.family==='symbol'?-999:look.family!=='globe'?-2000:look.kind.lon===null?-99:look.kind.lon*Math.PI/180;};
@@ -7724,6 +7807,7 @@ for(const [key,name,region] of [
   PACK_KINDS[key]={name,region,groups:region?PACK_KINDS[region].groups:null,
     shelf:gold?'gold':'purple',famous:gold?{regularTiers:[3],urChance:.05}:FAMOUS_PACK_ODDS};
 }
+PACK_KINDS.chinaGreats={name:'中国近现代伟人包',groups:null,foil:'gold',famous:{ids:CHINA_GREATS_IDS,regularTiers:[2,3],urChance:0}};
 const packKind=key=>PACK_KINDS[String(key).split(':')[0]]??PACK_KINDS.base;
 const packCards=key=>Number(String(key).split(':')[1])||1;
 function packTiers(key){
@@ -7756,10 +7840,10 @@ for(const [id] of HISTORICAL_ROWS){
     HISTORICAL_TIERS[tier].push([span/(identity.maxAge+1),{identity,start,span,score}]);
   }
 }
-function famousPackPool(tiers,groups){
+function famousPackPool(tiers,groups,ids=null){
   const people=new Map();
   for(const tier of tiers)for(const [,{identity,start,span}] of HISTORICAL_TIERS[tier]){
-    if(retiredHistoricalIds.has(identity.id)||groups&&!groups.includes(birthGroup(identity)))continue;
+    if(ids&&!ids.has(identity.id)||retiredHistoricalIds.has(identity.id)||groups&&!groups.includes(birthGroup(identity)))continue;
     if(!people.has(identity.id))people.set(identity.id,{identity,ages:[],months:0});
     const entry=people.get(identity.id);
     entry.ages.push({start,span});entry.months+=span;
@@ -7770,8 +7854,8 @@ const FAMOUS_PACK_POOLS=new Map();
 function drawFamousPack(kind,rng=Math.random){
   if(!FAMOUS_PACK_POOLS.has(kind)){
     FAMOUS_PACK_POOLS.set(kind,{
-      ur:famousPackPool([4],kind.groups),
-      regular:famousPackPool(kind.famous.regularTiers,kind.groups),
+      ur:kind.famous.ids?[]:famousPackPool([4],kind.groups),
+      regular:famousPackPool(kind.famous.ids?[0,1,2,3,4]:kind.famous.regularTiers,kind.groups,kind.famous.ids),
     });
   }
   const {ur,regular}=FAMOUS_PACK_POOLS.get(kind);
@@ -8241,7 +8325,7 @@ function normalizeSave(raw){
   if(raw.baseLimited!==true)packs['base:1']=BASE_START; // the basic pack used to be endless: every player starts the limited version with ten
   const currentPack=validPackKey(raw.currentPack)&&packs[raw.currentPack]?raw.currentPack:(Object.keys(packs)[0]??'base:1');
   const rm=raw.market,str=v=>typeof v==='string'?v.slice(0,24):'';
-  const market=rm&&Array.isArray(rm.offers)&&rm.offers.length===6&&rm.offers.every(validPackKey)?{slot:str(rm.slot),offers:rm.offers.slice(),claimed:Array.isArray(rm.claimed)?rm.claimed.filter(i=>Number.isInteger(i)&&i>=0&&i<6):[],goldClaimLevel:readGoldClaimLevel(rm),baseAt:Number.isFinite(rm.baseAt)?rm.baseAt:0}:null;
+  const market=rm&&Array.isArray(rm.offers)&&rm.offers.length===6&&rm.offers.every(validPackKey)?{slot:str(rm.slot),offers:rm.offers.slice(),claimed:Array.isArray(rm.claimed)?rm.claimed.filter(i=>Number.isInteger(i)&&i>=0&&i<6):[],goldClaimLevel:readGoldClaimLevel(rm),chinaClaimLevel:Number.isSafeInteger(rm.chinaClaimLevel)&&rm.chinaClaimLevel>=0?rm.chinaClaimLevel:0,baseAt:Number.isFinite(rm.baseAt)?rm.baseAt:0}:null;
   const rt=raw.trophy,cnt=v=>Number.isSafeInteger(v)&&v>=0?v:0,cmap=(o,max)=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([k,v])=>k.length<12&&Number.isSafeInteger(v)&&v>=0&&v<max).slice(0,80));
   const trophy=rt&&typeof rt==='object'?{seen:cmap(rt.seen,20),n:rt.n&&typeof rt.n==='object'?cmap(rt.n,1e9):null,legacy:rt.n?undefined:{market:cnt(rt.market),gifts:cnt(rt.gifts),ads:cnt(rt.ads),streak:cnt(rt.streak)},kinds:Array.isArray(rt.kinds)?rt.kinds.filter(k=>typeof k==='string'&&!!PACK_KINDS[k]).slice(0,200):[],day:typeof rt.day==='string'?rt.day.slice(0,12):''}:null;
   const level=raw.level&&Number.isSafeInteger(raw.level.lv)&&raw.level.lv>=1&&Number.isInteger(raw.level.charge)&&raw.level.charge>=0&&raw.level.charge<10?{lv:raw.level.lv,charge:raw.level.charge,tints:Array.isArray(raw.level.tints)?raw.level.tints.slice(0,raw.level.charge).map(t=>Math.max(0,Math.min(4,t|0))):[]}:{lv:1,charge:0,tints:[]};
@@ -8427,7 +8511,7 @@ function langReady(code){return code==='zh'||!!I18N[code]?.ready;}
 async function loadLanguage(code){
   async function loadPack(locale){
     if(langReady(locale))return;
-    const {default:install}=await import(location.origin+'/games/assets/languages/'+locale+'.js?v=20261205-local6');
+    const {default:install}=await import(location.origin+'/games/assets/languages/'+locale+'.js?v=20261205-local7');
     const patches=I18N[locale];
     install(I18N,i18nWishes,WISH_CALLS);
     Object.assign(I18N[locale].words,patches.words);
@@ -10381,7 +10465,7 @@ function birthplaceMarkup(p){
 function birthLabel(p){
   const hist=p.historical;
   if(!hist)return calendar(p.birth);
-  return (localLeaderById.get(p.id)?.birthNote?'约':'')+calendar(p.birth)+(hist.birthDetail?hist.birthDetail+'月'+(hist.birthDay?hist.birthDay+'日':''):'');
+  return (localPersonById.get(p.id)?.birthNote?'约':'')+calendar(p.birth)+(hist.birthDetail?hist.birthDetail+'月'+(hist.birthDay?hist.birthDay+'日':''):'');
 }
 const badge=tier=>tier?`<span class="rarity ${RARITIES[tier].key}">${RARITIES[tier].key}</span>`:'';
 function cardGrade({tier,score},key=''){
@@ -11552,7 +11636,7 @@ function placementDetails(title,tier,value,placement){
 function cardScoreDetails(person){
   if(!person)return;
   placementDetails('卡片排名',person.tier,`${person.score} 分`,scorePlacement(person.score));
-  const leader=localLeaderById.get(person.id);
+  const leader=localPersonById.get(person.id);
   if(leader){
     const note=document.createElement('p');
     note.textContent='本地人物扩展 · 游戏综合分：'+leader.basis+' 分值按历史影响范围、持续时间与公众知名度设定，不是功过评价。'+(leader.birthNote??'')+(!leader.death?'在世人物评分暂定，寿命未知。':'');
@@ -11846,7 +11930,7 @@ function restock(market){
 }
 function marketState(now=Date.now()){
   const slot=slotKey(now);
-  const m=save.market??={slot:'',offers:[],claimed:[],goldClaimLevel:0,baseAt:0};
+  const m=save.market??={slot:'',offers:[],claimed:[],goldClaimLevel:0,chinaClaimLevel:0,baseAt:0};
   if(m.slot!==slot||m.offers.length!==6){m.slot=slot;restock(m);storeSave();}
   return m;
 }
@@ -11860,12 +11944,17 @@ function goldNeed(m){
   return (Math.floor((m.goldClaimLevel??0)/10)+1)*10;
 }
 const goldTaken=m=>save.level.lv<goldNeed(m);
+function chinaGreatsNeed(m){
+  return (Math.floor((m.chinaClaimLevel??0)/100)+1)*100;
+}
+const chinaGreatsTaken=m=>save.level.lv<chinaGreatsNeed(m);
 // five basic packs, taken again five minutes after each claim
 const BASE_GIFT=BASIC_PACK,BASE_GIFT_N=5,BASE_CD=5*60*1000;
 const baseLeft=m=>Math.max(0,(m.baseAt??0)+BASE_CD-Date.now());
 function marketClaimableCount(m=marketState()){
   const gold=Math.max(0,Math.floor((save.level.lv-goldNeed(m))/10)+1);
-  return gold+(baseLeft(m)?0:BASE_GIFT_N)+m.offers.filter((_,i)=>!m.claimed.includes(i)).length;
+  const greats=Math.max(0,Math.floor((save.level.lv-chinaGreatsNeed(m))/100)+1);
+  return gold+greats+(baseLeft(m)?0:BASE_GIFT_N)+m.offers.filter((_,i)=>!m.claimed.includes(i)).length;
 }
 function updateMarketClaimAll(m=marketState()){
   const count=marketClaimableCount(m),button=byId('marketClaimAll');
@@ -11874,7 +11963,7 @@ function updateMarketClaimAll(m=marketState()){
   if(button.textContent!==label)button.textContent=label;
 }
 function updateMarketDot(){
-  const m=marketState(),free=(goldTaken(m)?0:1)+(baseLeft(m)?0:1)+m.offers.length-m.claimed.length,button=byId('marketButton');
+  const m=marketState(),free=(goldTaken(m)?0:1)+(chinaGreatsTaken(m)?0:1)+(baseLeft(m)?0:1)+m.offers.length-m.claimed.length,button=byId('marketButton');
   let badge=button.querySelector('.entry-badge');
   if(!badge){badge=document.createElement('i');badge.className='entry-badge';button.querySelector('.entry-icon').appendChild(badge);}
   badge.textContent=free;badge.hidden=!free;button.classList.toggle('nudge',free>0);
@@ -11893,7 +11982,7 @@ function tickMarket(){
   else if(left)byId('baseTimer').innerHTML=`重置 <b>${pad(Math.ceil(left/1000))}</b>`;
   updateMarketClaimAll(m);
 }
-const MARKET_FREE='goldFamous:1';
+const MARKET_FREE='goldFamous:1',CHINA_GREATS_PACK='chinaGreats:1';
 const FREE_CLAIM_LABEL='免费领取<i class="entry-badge" aria-hidden="true">1</i>';
 function renderBaseOffer(){
   const left=baseLeft(marketState());let box=byId('baseOffer');
@@ -11910,6 +11999,9 @@ function renderMarket(state=marketState()){
   grid.querySelectorAll('canvas').forEach(unmountMiniPack);
   free.innerHTML=`<div class="offer free famous-offer${gold?' locked':''}"><div class="offer-pack"><canvas data-mini="${MARKET_FREE}" aria-hidden="true"></canvas></div><div class="free-side"><div class="offer-name">${packKind(MARKET_FREE).name}</div><p class="market-timer free-timer" id="freeTimer">${goldNeed(state)}级可免费领取</p><button type="button" class="claim" data-free ${gold?'disabled':''}>${FREE_CLAIM_LABEL}</button></div></div>`;
   mountMiniPack(free.querySelector('canvas'),MARKET_FREE,.4,-.05);
+  const greatsLocked=chinaGreatsTaken(state);
+  free.insertAdjacentHTML('beforeend',`<div class="offer free famous-offer${greatsLocked?' locked':''}" style="margin-top:12px"><div class="offer-pack"><canvas data-mini="${CHINA_GREATS_PACK}" aria-hidden="true"></canvas></div><div class="free-side"><div class="offer-name">中国近现代伟人包</div><p class="market-timer free-timer" id="chinaGreatsTimer">${chinaGreatsNeed(state)}级可免费领取</p><p class="market-timer">每100级1包 · 100人等概率 · 每包1张</p><button type="button" class="claim" data-china-greats ${greatsLocked?'disabled':''}>${FREE_CLAIM_LABEL}</button><button type="button" class="claim" data-greats-roster>查看100人名单</button></div></div>`);
+  mountMiniPack(free.querySelector(`[data-mini="${CHINA_GREATS_PACK}"]`),CHINA_GREATS_PACK,.4,-.05);
   renderBaseOffer();
   grid.dataset.slot=state.slot;
   grid.innerHTML=state.offers.map((key,i)=>{
@@ -11943,6 +12035,25 @@ function claimGoldPack(button,state){
   },520);
   updateMarketDot();
 }
+function claimChinaGreatsPack(button,state){
+  if(chinaGreatsTaken(state))return;
+  state.chinaClaimLevel=chinaGreatsNeed(state);
+  save.packs[CHINA_GREATS_PACK]=(save.packs[CHINA_GREATS_PACK]??0)+1;
+  storeSave();sfx('claim');trophyBump('market');
+  const offer=animateMarketClaim(button,SHELF_TIER.gold);
+  button.disabled=true;
+  byId('chinaGreatsTimer').textContent=chinaGreatsNeed(state)+'级可免费领取';
+  setTimeout(()=>{
+    offer.classList.remove('claiming');
+    const locked=chinaGreatsTaken(state);
+    offer.classList.toggle('locked',locked);button.disabled=locked;
+  },520);
+  updateMarketDot();
+}
+function showChinaGreatsRoster(){
+  const rows=[...CHINA_GREATS_IDS].map(id=>historicalById.get(id));
+  openDialog('中国近现代伟人包 · 100人','<p>每100级可领取1包，每包随机1张，100位人物等概率。已达到的等级可补领；同一等级只领取一次。</p><p>收录中国近现代及华人代表人物。评分和天赋均为游戏设定，不是功过评价。</p><ol>'+rows.map(row=>'<li>'+safe(row[1])+' · '+safe(row[3])+'</li>').join('')+'</ol>');
+}
 function showMarket(){
   if(opening||chestBusy||screen==='market')return;
   sfx('nav');renderMarket();show('market');
@@ -11957,9 +12068,11 @@ byId('marketClaimAll').addEventListener('click',()=>{
   byId('marketClaimStatus').textContent=`已领取 ${count} 包，已放入背包。`;
 });
 byId('marketView').addEventListener('click',event=>{
-  const button=event.target.closest('[data-claim],[data-free],[data-base]');
+  const button=event.target.closest('[data-claim],[data-free],[data-base],[data-china-greats],[data-greats-roster]');
   if(!button||button.disabled)return;
   const state=marketState();
+  if('greatsRoster' in button.dataset){showChinaGreatsRoster();return;}
+  if('chinaGreats' in button.dataset){claimChinaGreatsPack(button,state);return;}
   if('free' in button.dataset){claimGoldPack(button,state);return;}
   if('base' in button.dataset){
     if(baseLeft(state))return;
@@ -13582,6 +13695,11 @@ function __modClaimAllMarket(){
     save.packs[MARKET_FREE] = (save.packs[MARKET_FREE]??0) + 1;
     got.push(MARKET_FREE);
   }
+  while(!chinaGreatsTaken(m)){
+    m.chinaClaimLevel=chinaGreatsNeed(m);
+    save.packs[CHINA_GREATS_PACK]=(save.packs[CHINA_GREATS_PACK]??0)+1;
+    got.push(CHINA_GREATS_PACK);
+  }
   if(!baseLeft(m)){
     m.baseAt = Date.now();
     save.packs[BASE_GIFT] = (save.packs[BASE_GIFT]??0) + BASE_GIFT_N;
@@ -13834,7 +13952,7 @@ function batchOpenPacks(packKey,count,options={}){
     if(!deferredOpening)opening=false;
   }
 }
-function getMarketClaimableCount(){const m=marketState();let n=baseLeft(m)?0:BASE_GIFT_N;n+=m.offers.filter((_,i)=>!m.claimed.includes(i)).length;for(let need=goldNeed(m);save.level.lv>=need;need+=10)n++;return n;}
+function getMarketClaimableCount(){return marketClaimableCount();}
 function claimAllMarketNow(){const before=Object.values(save.packs).reduce((a,b)=>a+b,0),got=__modClaimAllMarket();renderTray();renderPile();counters();updateMarketDot();return {claims:got.length,packsAdded:Object.values(save.packs).reduce((a,b)=>a+b,0)-before};}
 function openAllChestsInstantNow(){
   if(chestBusy||opening||swapping)return null;
@@ -13868,9 +13986,9 @@ window.GameAPI = {
     }
   },
   getSave: () => save,
-  replaceSave: (next) => { save = next; resetTrophyAgg(); tierOfKey.clear(); pending = savedPending(); storeSave(); counters(); syncCurrentPack(); },
+  replaceSave: (next) => { save = next; trophyProgress=null; binderStats.clear(); pending = savedPending(); storeSave(); counters(); syncCurrentPack(); },
   storeSave,
-  reloadSave: () => { save = load(); resetTrophyAgg(); tierOfKey.clear(); pending = savedPending(); counters(); syncCurrentPack(); return save; },
+  reloadSave: () => { save = load(); trophyProgress=null; binderStats.clear(); pending = savedPending(); counters(); syncCurrentPack(); return save; },
   loadPerson,
   loadCollectedPerson,
   drawPerson,
