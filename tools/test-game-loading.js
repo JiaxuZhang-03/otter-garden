@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync('source/games/assets/boot.js','utf8');
 async function exercise(failure,mode='cold'){
- const history=[],messages=[],executed=[],requests=[],errors=[],entries=new Map();let removed=false,initializing=false,id=0;
+ const history=[],messages=[],executed=[],requests=[],errors=[],entries=new Map(),scripts=[];let removed=false,initializing=false,id=0;
  const resources=[{src:'game',bytes:8},{src:'reference',bytes:4},{src:'mods',bytes:2}];
  if(mode==='warm')for(const r of resources)entries.set(r.src,new Response(new Uint8Array(r.bytes)));
  const nodes={
@@ -11,19 +11,19 @@ async function exercise(failure,mode='cold'){
   'game-loading-message':{set textContent(s){messages.push(s);},get textContent(){return messages.at(-1);}},
   'game-loading-retry':{hidden:true},'game-resources':{textContent:JSON.stringify(resources)},'gameCacheStatus':{}
  };
- const window={};
+ const window={addEventListener(){}};
  const document={getElementById:id=>nodes[id],createElement:()=>({remove(){}}),head:{appendChild(script){
-  const which=++id;executed.push(which);if(failure==='script'){script.onerror();return;}
+  scripts.push(script.src);const which=++id;executed.push(which);if(failure==='script'){script.onerror();return;}
   if(which===1)window.__bcardsReady=Promise.resolve().then(()=>{window.__bcards={};});
   if(which===3){initializing=true;window.__bcardsModsReady=new Promise((resolve,reject)=>setImmediate(()=>{
    assert.equal(removed,false);initializing=false;failure==='init'?reject(Error('controls failed')):resolve();
   }));}
   script.onload();
  }}};
- const cache={match:async key=>entries.get(key)?.clone(),put:async(key,value)=>{entries.set(key,value.clone());}};
+ const cache={match:async key=>{if(mode==='read-denied')throw Error('cache read failed');return entries.get(key)?.clone();},put:async(key,value)=>{if(mode==='write-denied')throw Error('quota exceeded');entries.set(key,value.clone());}};
  const context={window,document,Blob,Response,AbortController,console:{error:e=>errors.push(e)},
   caches:{open:async()=>{if(mode==='denied')throw Error('storage unavailable');return cache;}},
-  navigator:{serviceWorker:{register:async()=>({active:{}}),ready:Promise.resolve()}},
+  navigator:{serviceWorker:{controller:{},addEventListener(){},register:async()=>({active:{postMessage(){}},addEventListener(){}})}},
   URL:{createObjectURL:()=> 'blob:test',revokeObjectURL:()=>{}},requestAnimationFrame:cb=>setImmediate(cb),setTimeout:()=>{},
   fetch:async(src,{signal})=>{requests.push(src);let i=0;const resource=resources.find(r=>r.src===src);return {ok:failure!=='http',status:503,
    body:{getReader:()=>({read:async()=>{
@@ -35,10 +35,11 @@ async function exercise(failure,mode='cold'){
  assert.deepEqual(requests,mode==='warm'?[]:['game','reference','mods']);
  if(!failure){
   assert.equal(removed,true);assert.deepEqual(executed,[1,2,3]);assert.equal(history.at(-1),100);assert(history.includes(95));assert.equal(errors.length,0);
-  if(mode!=='denied')assert.equal(entries.size,3);
+  assert.deepEqual(scripts,['blob:test','blob:test','blob:test']);
+  if(!['denied','write-denied'].includes(mode))assert.equal(entries.size,3);
   if(mode==='warm')assert(!messages.some(s=>s.startsWith('下载')));
  }else{assert.equal(removed,false);assert.equal(nodes['game-loading-retry'].hidden,false);assert(!history.includes(100));assert.match(messages.at(-1),/加载失败/);}
 }
-(async()=>{for(const failure of [null,'http','stream','script','init'])await exercise(failure);await exercise(null,'warm');await exercise(null,'denied');
+(async()=>{for(const failure of [null,'http','stream','script','init'])await exercise(failure);for(const mode of ['warm','denied','read-denied','write-denied'])await exercise(null,mode);
  console.log('Loading passed: cold/warm cache, no repeat downloads, unavailable storage fallback, ordered initialization, failure/retry.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

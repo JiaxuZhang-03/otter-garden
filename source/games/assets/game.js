@@ -8353,7 +8353,7 @@ function langReady(code){return code==='zh'||!!I18N[code]?.ready;}
 async function loadLanguage(code){
   async function loadPack(locale){
     if(langReady(locale))return;
-    const {default:install}=await import(location.origin+'/games/assets/languages/'+locale+'.js?v=20261205-local1');
+    const {default:install}=await import(location.origin+'/games/assets/languages/'+locale+'.js?v=20261205-local4');
     const patches=I18N[locale];
     install(I18N,i18nWishes,WISH_CALLS);
     Object.assign(I18N[locale].words,patches.words);
@@ -12362,7 +12362,7 @@ function announceTrophyUpgrade(){
   shownFromSave();renderLevel();
   if(levelShown.lv>before){
     levelFrom=levelFrom===null?before:Math.min(levelFrom,before);
-    levelUpFx();levelUpDialog();levelFrom=levelShown.lv;
+    levelUpFx();if(levelUpDialog())levelFrom=levelShown.lv;
   }else if(levelFrom!==null){levelUpDialog();}
 }
 function flushTrophyExp(){
@@ -12487,7 +12487,7 @@ function playCharge(){
     if(levelShown.charge>=LEVEL_CELLS&&save.level.lv>levelShown.lv&&!levelSoon)levelSoon=setTimeout(()=>{
       levelSoon=null;if(screen!=='home'||levelShown.charge<LEVEL_CELLS)return;
       levelShown.charge=0;levelShown.tints=[];levelShown.lv++;[...levelBar.children].forEach(clearTint);renderLevel();levelUpFx();
-      levelFrom??=levelShown.lv-1;levelUpDialog();levelFrom=levelShown.lv;
+      levelFrom??=levelShown.lv-1;if(levelUpDialog())levelFrom=levelShown.lv;
     },250);
     if(items.length&&items.every(item=>item.done)&&!chargeQueue.length){setTimeout(finish,1050);return false;}
   });
@@ -12515,10 +12515,10 @@ function oddsPct(weights,i){
 let levelFrom=null,levelSoon=null,levelDialogFrom=null,levelDialogTo=null;
 const levelDialog=byId('levelDialog');
 function levelUpDialog(){
-  if(dialog.open||screen!=='home'||opening||grip){blockForLevel(false);return;} // shown the next time the player is home
+  if(dialog.open||screen!=='home'||opening||grip){blockForLevel(false);return false;} // shown the next time the player is home
   const open=!levelDialog.hidden&&levelDialogFrom!==null,from=open?levelDialogFrom:levelFrom,to=levelShown.lv;levelFrom=null;
-  if(from===null||to<=from){if(!open)blockForLevel(false);return;}
-  if(open&&to===levelDialogTo)return; // already showing this
+  if(from===null||to<=from){if(!open)blockForLevel(false);return false;}
+  if(open&&to===levelDialogTo)return true; // already showing this
   levelDialogFrom=from;levelDialogTo=to;
   const before=levelWeights(from),after=levelWeights(to);
   byId('levelDialogBody').innerHTML=`<div class="lu-rays" aria-hidden="true"></div>
@@ -12529,6 +12529,7 @@ function levelUpDialog(){
     <button type="button" class="lu-ok" id="levelDialogOk">太棒了！</button>`;
   if(!open){levelDialog.hidden=false;void levelDialog.offsetWidth;levelDialog.classList.add('in');sfx('levelParty');}
   byId('levelDialogOk').focus({preventScroll:true});
+  return true;
 }
 levelDialog.addEventListener('click',event=>{
   if(!event.target.closest('#levelDialogOk')&&event.target.closest('#levelDialogBody'))return;

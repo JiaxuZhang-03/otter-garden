@@ -3,13 +3,17 @@ const fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'../source/games'),assets=path.join(root,'assets');
 const boot=fs.readFileSync(path.join(assets,'boot.js'),'utf8');
 const version=boot.match(/const cacheName = 'otter-games-([^']+)'/)[1];
+const gameFile=path.join(assets,'game.js');
+const previousGame=fs.readFileSync(gameFile,'utf8');
+const game=previousGame.replace(/(languages\/.*?\.js\?v=)[^']+/,(_,prefix)=>prefix+version);
+if(game!==previousGame)fs.writeFileSync(gameFile,game);
+fs.writeFileSync(path.join(assets,'boot.js'),boot.replace(/(fonts\.css\?v=)[\w-]+/,(_,prefix)=>prefix+version));
 let html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/\?v=[\w-]+/g,'?v='+version);
 const resources=['game.js','reference-mods.js','mods.js'].map(name=>({src:'/games/assets/'+name+'?v='+version,bytes:fs.statSync(path.join(assets,name)).size}));
 html=html.replace(/(id="game-resources">)[^<]+/,(_,start)=>start+JSON.stringify(resources));
 for(const entry of ['index.html','100b/index.html'])fs.writeFileSync(path.join(root,entry),html);
 const files=['/games/','/games/100b/',...Array.from(html.matchAll(/(?:src|href)="(\/games\/assets\/[^"#]+)"/g),m=>m[1]),...resources.map(r=>r.src),'/games/assets/fonts.css?v='+version];
 // Locale and font paths must match their real runtime requests.
-const game=fs.readFileSync(path.join(assets,'game.js'),'utf8');
 const localeVersion=game.match(/languages\/.*?\.js\?v=([^']+)/)[1];
 for(const name of fs.readdirSync(path.join(assets,'languages')).sort())files.push('/games/assets/languages/'+name+'?v='+localeVersion);
 for(const name of fs.readdirSync(path.join(assets,'fonts')).sort())files.push('/games/assets/fonts/'+name);
