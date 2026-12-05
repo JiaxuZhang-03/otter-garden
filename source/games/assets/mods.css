@@ -98,3 +98,12 @@
   #modPanel:not([hidden]),#modMenu:not([hidden]){animation:none}
 }
 
+
+/* Market is the only entry to the modifier. */
+.market-tools{display:flex;align-items:center;gap:12px;margin:10px 0 18px;flex-wrap:wrap}
+#modBtn{position:static;width:auto;min-width:84px;min-height:44px;padding:8px 16px;border-radius:99px;font-size:14px}
+#gameCacheStatus{font-size:13px;color:var(--muted,#625b50)}
+#marketClaimAll{display:none!important}
+#modPanel{top:calc(16px + env(safe-area-inset-top));max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#binderSort{display:none}
+.mod-batch-custom input,.mod-binder-search-input,.mod-binder-sort{font-size:16px}

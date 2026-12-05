@@ -30,6 +30,7 @@ const home = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
 const about = fs.readFileSync(path.join(publicDir, 'about', 'index.html'), 'utf8');
 const gameFiles = [
   'games/index.html', 'games/100b/index.html',
+  'games/sw.js', 'games/assets/reference-mods.js', 'games/assets/reference-mods.css',
   'games/assets/game.js', 'games/assets/mods.js', 'games/assets/boot.js',
   'games/assets/fonts.css', 'games/assets/mobile.css',
   'games/assets/styles.css', 'games/assets/mods.css', 'games/assets/overrides.css',
@@ -62,8 +63,8 @@ for (const match of gamesEntry.matchAll(/(?:src|href)="(\/games\/assets\/[^"#?]+
 }
 const gameScript = fs.readFileSync(path.join(publicDir, 'games/assets/game.js'));
 const gameResources = JSON.parse(gamesEntry.match(/id="game-resources">([^<]+)<\/script>/)[1]);
-if (gameResources.length !== 2 || !gamesEntry.includes('id="game-loading-progress"')) {
-  throw new Error('Game loading progress requires the game and controls resource list.');
+if (gameResources.length !== 3 || !gamesEntry.includes('id="game-loading-progress"')) {
+  throw new Error('Game loading progress requires the game, reference UI and modifier resource list.');
 }
 for (const resource of gameResources) {
   const file = path.join(publicDir, resource.src.split('?')[0]);

@@ -117,90 +117,7 @@ window.__bcardsModsReady = window.__bcardsReady.then(function(){
     log('本轮能领的都已领完（基础包还在冷却，或黄金名人包等级未到，也没有宝箱）。');
     return 0;
   }
-  // Reference interaction: select quantity, use original reveals, inspect sorted results.
-  function escHtml(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  var multiResult=null, multiCards=[], onlyNew=false, summaryOpen=false, previewOpen=false;
-  function refreshOpenAll(){
-    refreshChest();
-    var count=B.save.packs[B.save.currentPack]||0;
-    var allowed=!['past','namesake'].includes(B.save.currentPack.split(':')[0]);
-    var button=$('modMultiOpenBtn');
-    if(button){button.hidden=!allowed||count<2;button.textContent='连开多包 ×'+count;}
-  }
-  function openMultiConfig(key){
-    if(B.getScreen()!=='home'){
-      B.openDialog('连开多包','<p>请先返回主页，完成当前卡片查看后再开包。</p>');return;
-    }
-    var groups=B.groupPacks();
-    if(!groups.length){B.openDialog('连开多包','<p>暂无可连开的卡包。前世包和同名包需要填写名字，请单独开启。</p>');return;}
-    key=groups.some(g=>g.key===key)?key:groups[0].key;
-    var group=groups.find(g=>g.key===key),count=group.count;
-    var choices=groups.map(g=>'<option value="'+escHtml(g.key)+'"'+(g.key===key?' selected':'')+'>'+escHtml(g.name)+' ×'+g.count+'</option>').join('');
-    var presets=[5,10].filter(n=>n<=count).map(n=>'<button type="button" class="claim" data-multi-count="'+n+'">连开 '+n+' 包</button>').join('');
-    B.openDialog('连开多包','<div class="multi-config"><label>卡包<select id="multiPackSelect">'+choices+'</select></label><p>'+group.cardsPerPack+' 张/包 · 当前库存 ×'+count+'</p><div class="multi-actions">'+presets+'<button type="button" class="claim" data-multi-count="'+count+'">全部开启（×'+count+'）</button></div><div class="multi-actions"><input id="multiCount" type="number" inputmode="numeric" min="1" max="'+count+'" value="'+Math.min(5,count)+'" aria-label="自定义包数"><button type="button" class="claim" data-multi-count="custom">确认连开</button></div><p id="multiMessage" role="status"></p></div>');
-    $('multiPackSelect').addEventListener('change',e=>openMultiConfig(e.target.value));
-  }
-  function showMultiSummary(){
-    var result=multiResult,newKeys=new Set(result.newKeys);
-    summaryOpen=true;previewOpen=false;
-    $('multiPreviewNav').hidden=true;
-    var visible=multiCards.map((p,i)=>({p,i})).filter(({p})=>!onlyNew||newKeys.has(B.personKey(p)));
-    var cards=visible.map(({p,i})=>'<button type="button" class="multi-result rarity-frame '+TIER_NAMES[p.tier]+'" data-multi-card="'+i+'"><canvas width="336" height="176" aria-hidden="true"></canvas><strong>'+escHtml(B.nameOf(p))+'</strong><span>'+TIER_NAMES[p.tier]+' · '+p.score+' 分'+(newKeys.has(B.personKey(p))?' · 新卡':'')+'</span></button>').join('');
-    B.openDialog('连开结果','<p>开启 '+result.count+' 包 · 共 '+result.cards.length+' 张 · 新收录 '+result.newKeys.length+' 张</p><p>按稀有度、评分从高到低排列，点卡片查看详情。</p><div class="multi-actions"><button type="button" class="claim" id="multiOnlyNew" aria-pressed="'+onlyNew+'">只看新卡</button><button type="button" class="claim" id="multiDone">返回开包</button></div><div class="multi-results">'+(cards||'<p>本次没有新卡。</p>')+'</div>');
-    $('dialogBody').querySelectorAll('.multi-result canvas').forEach((canvas,i)=>B.portrait(canvas,visible[i].p));
-    $('multiOnlyNew').addEventListener('click',()=>{onlyNew=!onlyNew;showMultiSummary();});
-    $('multiDone').addEventListener('click',()=>{$('dialog').close();});
-  }
-  function previewMultiCard(index){
-    summaryOpen=false;previewOpen=true;
-    $('dialog').close();
-    B.renderPerson(multiCards[index],'binder',false);
-    $('resultBackLabel').textContent='返回连开结果';
-    var nav=$('multiPreviewNav');nav.hidden=false;
-    nav.innerHTML='<button type="button" class="claim" data-multi-prev="'+(index-1)+'" '+(index===0?'disabled':'')+'>上一张</button><span>'+(index+1)+' / '+multiCards.length+'</span><button type="button" class="claim" data-multi-prev="'+(index+1)+'" '+(index===multiCards.length-1?'disabled':'')+'>下一张</button>';
-  }
-  function buildMultiOpen(){
-    var button=document.createElement('button');
-    button.id='modMultiOpenBtn';button.type='button';button.className='claim multi-open';
-    $('stage').appendChild(button);
-    button.addEventListener('click',()=>openMultiConfig(B.save.currentPack));
-    var skip=document.createElement('button');
-    skip.id='multiSkip';skip.type='button';skip.textContent='跳过 · 查看结果';skip.className='claim';skip.hidden=true;
-    document.body.appendChild(skip);
-    skip.addEventListener('click',()=>B.finishMultiOpen());
-    var nav=document.createElement('div');nav.id='multiPreviewNav';nav.className='multi-actions';nav.hidden=true;
-    $('shareRow').insertAdjacentElement('beforebegin',nav);
-    nav.addEventListener('click',e=>{var b=e.target.closest('[data-multi-prev]');if(b&&!b.disabled)previewMultiCard(Number(b.dataset.multiPrev));});
-    $('resultBack').addEventListener('click',e=>{
-      if(!previewOpen)return;e.preventDefault();e.stopImmediatePropagation();showMultiSummary();
-    },true);
-    $('dialog').addEventListener('close',()=>{
-      if(!summaryOpen)return;
-      summaryOpen=false;previewOpen=false;nav.hidden=true;
-      B.returnFromMultiOpen();refreshStatus();refreshOwned();
-    });
-    $('dialogBody').addEventListener('click',e=>{
-      var selected=e.target.closest('[data-multi-count]');
-      if(selected){
-        var input=$('multiCount'),count=selected.dataset.multiCount==='custom'?Number(input.value):Number(selected.dataset.multiCount);
-        if(!Number.isInteger(count)||count<1||count>Number(input.max)){$('multiMessage').textContent='请输入 1 至 '+input.max+' 之间的整数。';return;}
-        var key=$('multiPackSelect').value;
-        $('dialog').close();
-        if(B.startMultiOpen(key,count)){skip.hidden=false;skip.disabled=true;}
-        else B.openDialog('暂时无法连开','<p>请等待当前开包或切换动画结束后重试。</p>');
-        return;
-      }
-      var card=e.target.closest('[data-multi-card]');if(card)previewMultiCard(Number(card.dataset.multiCard));
-    });
-    window.addEventListener('multiopen:ready',()=>{skip.disabled=false;});
-    window.addEventListener('multiopen:complete',e=>{
-      skip.hidden=true;multiResult=e.detail;onlyNew=false;
-      multiCards=multiResult.cards.slice().sort((a,b)=>b.tier-a.tier||b.score-a.score);
-      showMultiSummary();refreshOpenAll();
-    });
-    new MutationObserver(refreshOpenAll).observe($('pileCount'),{childList:true,characterData:true,subtree:true});
-    refreshOpenAll();
-  }
+  function refreshOpenAll(){ refreshChest(); }
   function packOptions(select, kinds){
     select.innerHTML = '';
     kinds.forEach(function(k){
@@ -259,10 +176,12 @@ window.__bcardsModsReady = window.__bcardsReady.then(function(){
     return r;
   }
   function build(){
-    buildMultiOpen();
     var btn = document.createElement('button');
-    btn.id = 'modBtn'; btn.type = 'button'; btn.textContent = '▼'; btn.setAttribute('aria-label', '修改器');
-    document.body.appendChild(btn);
+    btn.id = 'modBtn'; btn.type = 'button'; btn.textContent = '修改器'; btn.setAttribute('aria-label', '修改器');
+    var tools=document.createElement('div');tools.className='market-tools';
+    $('marketView').querySelector('.market-bar').insertAdjacentElement('afterend',tools);
+    tools.appendChild(btn);
+    var offline=document.createElement('span');offline.id='gameCacheStatus';offline.setAttribute('role','status');tools.appendChild(offline);
     var menu = document.createElement('div');
     menu.id = 'modMenu'; menu.hidden = !menuOpen();
     var panelBtn = document.createElement('button');
@@ -275,8 +194,8 @@ window.__bcardsModsReady = window.__bcardsReady.then(function(){
     claimBtn.className = 'mod-primary';
     var chestBtn = document.createElement('button');
     chestBtn.id = 'modChestBtn'; chestBtn.type = 'button'; chestBtn.textContent = '开宝箱';
-    menu.appendChild(panelBtn); menu.appendChild(openAllBtn); menu.appendChild(claimBtn); menu.appendChild(chestBtn);
-    document.body.appendChild(menu);
+    menu.appendChild(panelBtn); menu.appendChild(claimBtn); menu.appendChild(chestBtn);
+    tools.appendChild(menu);
     var panel = document.createElement('div');
     panel.id = 'modPanel'; panel.hidden = true;
     panel.innerHTML =
@@ -335,25 +254,23 @@ window.__bcardsModsReady = window.__bcardsReady.then(function(){
         '<div class="mod-row"><button type="button" class="claim" id="modExportBtn">导出存档</button>' +
         '<button type="button" class="claim" id="modImportBtn">导入存档</button>' +
         '<input type="file" id="modImportFile" accept=".json,application/json" hidden>' +
-        '<button type="button" class="claim mod-danger" id="modResetBtn">清空存档</button></div>' +
+        '<button type="button" class="claim mod-danger" id="modPanelResetBtn">清空存档</button></div>' +
       '</section>' +
       '<div class="mod-log" id="modLog">修改器已就绪：所有操作都走原版函数。</div>';
-    document.body.appendChild(panel);
-    panelEl = panel;
+    tools.appendChild(panel);
+    panelEl = panel;setMenu(false);
+    window.addEventListener('game:screen',e=>{if(e.detail.screen!=='market'){panel.hidden=true;setMenu(false);}});
     var kinds = Object.keys(B.PACK_KINDS).sort();
     packOptions($('modAddKind'), kinds);
     refreshOwned(); refreshStatus();
     btn.addEventListener('click', function(){
-      if(!panel.hidden){ panel.hidden = true; refreshStatus(); setMenu(true); return; }
-      if(!menuOpen()) refreshStatus();
-      setMenu(!menuOpen());
+      setMenu(false);panel.hidden=!panel.hidden;if(!panel.hidden){refreshStatus();refreshOwned();}
     });
     $('modClose').addEventListener('click', function(){ panel.hidden = true; });
     panelBtn.addEventListener('click', function(){
       setMenu(false);
       panel.hidden = false; refreshStatus(); refreshOwned(); refreshChest();
     });
-    openAllBtn.addEventListener('click', function(){ setMenu(false); try{ openMultiConfig(B.save.currentPack); }catch(e){ err(e); } });
     claimBtn.addEventListener('click', function(){
       setMenu(false);
       try{
@@ -498,7 +415,7 @@ window.__bcardsModsReady = window.__bcardsReady.then(function(){
       };
       rd.readAsText(f);
     });
-    $('modResetBtn').addEventListener('click', function(){
+    $('modPanelResetBtn').addEventListener('click', function(){
       if(window.confirm('清空后图鉴、等级、卡包全部丢失，且无法恢复。确定清空本地修改版的存档吗？（只清当前域名下的存档）')) B.resetSave();
     });
 

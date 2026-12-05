@@ -51,7 +51,7 @@ cdn:
     - /css/layout-tuning.css
   js:
     defer:
-      - /js/retire-service-worker.js
+      - /js/retire-service-worker.js?v=20261205
 
 layout:
   path: layout

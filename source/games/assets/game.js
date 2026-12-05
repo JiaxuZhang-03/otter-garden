@@ -6928,7 +6928,6 @@ void main(){
 // Bounded rendering caches and mobile GPU budget; no changes to card or reward generation.
 const mobileRender=matchMedia('(pointer:coarse)').matches||/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 document.documentElement.classList.toggle('mobile-game',mobileRender||matchMedia('(max-width:600px)').matches);
-const limitedRender=mobileRender&&(olderEngine||(navigator.deviceMemory>0&&navigator.deviceMemory<=4));
 const renderDpr=()=>Math.min(devicePixelRatio||1,mobileRender?1.25:2,Math.sqrt((mobileRender?1100000:3500000)/Math.max(1,innerWidth*innerHeight)));
 function cachePut(map,key,value,limit,dispose){if(map.has(key))map.delete(key);map.set(key,value);while(map.size>limit){const k=map.keys().next().value;const old=map.get(k);map.delete(k);if(dispose)dispose(old);}return value;}
 function cacheGet(map,key){if(!map.has(key))return undefined;const v=map.get(key);map.delete(key);map.set(key,v);return v;}
@@ -6969,13 +6968,13 @@ function initPack3d(){
 const packLabels=new Map();
 function packLabelPair(key){
   let pair=cacheGet(packLabels,key);
-  if(!pair){pair=[false,true].map(back=>{const c=document.createElement('canvas');c.width=c.height=limitedRender?512:1024;paintLabelSquare(c,back,key);return c;});cachePut(packLabels,key,pair,mobileRender?4:6);}
+  if(!pair){pair=[false,true].map(back=>{const c=document.createElement('canvas');c.width=c.height=1024;paintLabelSquare(c,back,key);return c;});cachePut(packLabels,key,pair,mobileRender?4:6);}
   return pair;
 }
 let labelWarmTimer=0;
 function warmPackLabels(keys){
   clearTimeout(labelWarmTimer);
-  if(limitedRender||document.hidden)return;
+  if(document.hidden)return;
   const warm=[pack3d.packKey,...keys.filter(k=>k!==pack3d.packKey)].slice(0,4);
   const next=()=>{
     if(document.hidden||screen!=='home')return;
@@ -7008,11 +7007,11 @@ function paintLabelSquare(square,back,key=pack3d.packKey){
   paintLabel(label,back,false,key);
   square.getContext('2d').drawImage(label,0,0,square.width,square.height);
 }
-function showPackFallback(){const c=byId('pack3d');if(!pack3d.fallback){const img=document.createElement('img');img.className='pack-fallback';img.alt='';c.insertAdjacentElement('afterend',img);pack3d.fallback=img;}pack3d.canvas=c;pack3d.fallback.src=packThumb(pack3d.packKey);pack3d.fallback.hidden=false;c.style.visibility='hidden';}
+function showPackFallback(){const c=byId('pack3d');if(!pack3d.fallback){const img=document.createElement('img');img.className='pack-fallback';img.alt='';c.insertAdjacentElement('afterend',img);pack3d.fallback=img;}pack3d.canvas=c;const art=document.createElement('canvas');art.width=832;art.height=1200;paintLabel(art,false,false,pack3d.packKey);pack3d.fallback.src=art.toDataURL();pack3d.fallback.hidden=false;c.style.visibility='hidden';}
 function hidePackFallback(){if(pack3d.fallback){pack3d.fallback.remove();pack3d.fallback=null;}byId('pack3d').style.visibility='';}
 function sizePack3d(){
   if(!pack3d.ok)return;
-  const c=pack3d.canvas,dpr=renderDpr();
+  const c=pack3d.canvas,dpr=Math.min(devicePixelRatio||1,3);
   const w=Math.round(c.clientWidth*dpr),h=Math.round(c.clientHeight*dpr);
   if(w&&h&&(c.width!==w||c.height!==h)){c.width=w;c.height=h;}
 }
@@ -7101,7 +7100,7 @@ function packFrame(now){
   const idle=progress<=0&&!grip&&!motes.length&&!stage.classList.contains('opening')&&!stage.classList.contains('swapping');
   if(!idle||!pack3d.active)pack3d.active=now;
   if(idle&&!pack3d.ok&&!pack3d.mouthDirty)return;
-  if(idle&&now-(pack3d.drawn??0)<(limitedRender?72:40)){pack3d.raf=requestAnimationFrame(packFrame);return;}
+  if(idle&&now-(pack3d.drawn??0)<40){pack3d.raf=requestAnimationFrame(packFrame);return;}
   pack3d.drawn=now;
   if(pack3d.ok&&!stage.classList.contains('swapping'))drawPack3d(now);
   if(progress>0||motes.length||pack3d.mouthDirty){drawMouthLight(now);pack3d.mouthDirty=progress>0||motes.length>0;}
@@ -7120,7 +7119,6 @@ function packThumb(key){
 const miniPack={ok:false,items:new Set(),tex:new Map(),raf:0,W:300,H:400};
 function initMiniPack(){
   if(miniPack.tried)return miniPack.ok;miniPack.tried=true;
-  if(limitedRender)return false;
   try{
     const canvas=miniPack.canvas||document.createElement('canvas');canvas.width=miniPack.W;canvas.height=miniPack.H;
     const gl=canvas.getContext('webgl',{failIfMajorPerformanceCaveat:true,alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
@@ -7276,7 +7274,6 @@ function swapShadow(k){
 }
 /* outKey leaves the big spot for trayCanvas; inKey leaves trayRect for the big spot. bigCanvas is #pack3d. */
 function runPackSwap({outKey,inKey,bigCanvas,trayCanvas,trayRect,fromMini,toMini,onStart,onEnd}){
-  if(limitedRender)return false;
   const layers=initSwap3d();if(!layers)return false;
   const [outL,inL]=layers;
   swap3d.busy=true;
@@ -8356,7 +8353,7 @@ function langReady(code){return code==='zh'||!!I18N[code]?.ready;}
 async function loadLanguage(code){
   async function loadPack(locale){
     if(langReady(locale))return;
-    const {default:install}=await import(location.origin+'/games/assets/languages/'+locale+'.js?v=20261204-progress1');
+    const {default:install}=await import(location.origin+'/games/assets/languages/'+locale+'.js?v=20261205-local1');
     const patches=I18N[locale];
     install(I18N,i18nWishes,WISH_CALLS);
     Object.assign(I18N[locale].words,patches.words);
@@ -10190,7 +10187,7 @@ const SSR_EFFECT_END=8400,UR_EFFECT_END=10200;
 function ceremony(person,cue=null){
   const play=(effect,tier)=>sfx(effect,tier,cue);
   const tier=person.tier,colors=TIER_COLORS[tier],at=(ms,run)=>revealTimers.push(setTimeout(run,ms));
-  at(REVEAL_DONE[tier],()=>{ctaRow.classList.remove('waiting');if(resultSource!=='batch'&&!revealQueue.length)checkTrophies();});
+  at(REVEAL_DONE[tier],()=>{ctaRow.classList.remove('waiting');if(!batchOpening&&!revealQueue.length)window.dispatchEvent(new CustomEvent('game:single-ceremony',{detail:{active:false}}));if(resultSource!=='batch'&&!revealQueue.length)checkTrophies();});
   const present=()=>{
     cardStage.classList.remove('stack-pending');
     cardStage.classList.add('lit');
@@ -10497,6 +10494,7 @@ function show(target){
   if(target!==previous){window.scrollTo(0,0);mainViewport.scrollTop=tabScroll[target]??0;}
   if(target==='home')wakePack();
   kickMini();
+  window.dispatchEvent(new CustomEvent('game:screen',{detail:{screen:target}}));
 }
 function updateSound(){
   const button=byId('soundButton');
@@ -10642,9 +10640,9 @@ function renderPerson(p,source,animate=false,cue=null){
   if(reveal&&p.tier)prepareCardBackArt();
   const portraitBox=card.querySelector('.portrait'),baseCanvas=portraitBox.querySelector('canvas');
   portrait(baseCanvas,p);
-  byId('resultBackLabel').textContent=source==='binder'?'返回图鉴':source==='gift'?'返回':'返回开包';
+  byId('resultBackLabel').textContent=source==='binder'?'返回图鉴':source==='batch'?'返回结果':source==='gift'?'返回':'返回开包';
   updateAgain(source);
-  ctaRow.hidden=source==='binder'||source==='gift'||batchOpening;
+  ctaRow.hidden=source==='binder'||source==='gift'||source==='batch';
   paintBatchStop();
   card.inert=batchOpening;
   byId('favoriteButton').disabled=batchOpening;
@@ -11194,43 +11192,10 @@ pouch.addEventListener('pointermove',moveGrip);
 pouch.addEventListener('pointerup',endGrip);
 pouch.addEventListener('pointercancel',endGrip);
 pouch.addEventListener('lostpointercapture',endGrip);
-// Multi-open follows the reference flow: one tear, original card reveals, then a summary.
-let multiOpen=null;
-function startMultiOpen(key,count){
-  const times=Math.min(Math.floor(Number(count)),save.packs[key]??0);
-  if(!Number.isFinite(times)||times<1||['past','namesake'].includes(key.split(':')[0])||
-      multiOpen||opening||batchOpening||swapping||grip||progress>0||chestBusy||dialog.open||
-      !levelDialog.hidden||screen!=='home')return false;
-  multiOpen={key,count:times,cards:[],newKeys:[],levelBefore:save.level.lv};
-  save.currentPack=key;
-  syncCurrentPack();
-  dismissGuide();cancelTearFrame();createPending();animateTear();
-  return true;
-}
-function collectMultiPacks(){
-  const result=multiOpen,owned=new Set(save.keys);
-  for(let i=0;i<result.count;i++){
-    createPending();
-    const person=collectPendingPack(true);
-    result.cards.push(person,...revealQueue);
-    pending=null;
-  }
-  result.newKeys=[...new Set(result.cards.map(personKey).filter(key=>!owned.has(key)))];
-  result.levelAfter=save.level.lv;
-  revealQueue=result.cards.slice(1);revealTotal=result.cards.length;
-  return result.cards[0];
-}
-function finishMultiOpen(){
-  if(!multiOpen||opening||!multiOpen.cards.length)return false;
-  const result=multiOpen;multiOpen=null;
-  endCeremony();revealQueue=[];revealTotal=1;renderCardStack(0);
-  resultSource='batch';
-  window.dispatchEvent(new CustomEvent('multiopen:complete',{detail:result}));
-  return true;
-}
-function prepareNext(){
+let __singlePackTimer=0,__singlePackPerson=null;
+function prepareNext(skipped=false){
   if(opening||batchOpening)return;
-  if(multiOpen?.cards.length){finishMultiOpen();return;}
+  __singlePackPerson=null;
   const fromBatch=screen==='result'&&resultSource==='batch';
   if(fromBatch)clearBatchPlayback();
   endCeremony();
@@ -11248,6 +11213,8 @@ function prepareNext(){
   cancelTearFrame();
   setTear(0);
   if(!mobileRender)pouch.focus({preventScroll:true});
+  window.dispatchEvent(new CustomEvent('game:single-ceremony',{detail:{active:false}}));
+  window.dispatchEvent(new CustomEvent('game:reveal-end',{detail:{skipped:!!skipped}}));
 }
 function recoverPackInput(){
   stopBatch();
@@ -11288,12 +11255,25 @@ function finishPack(){
   if(opening||progress<1||!pending||!hasPack())return;
   opening=true;
   pouch.setAttribute('aria-busy','true');
-  const person=multiOpen?collectMultiPacks():collectPendingPack(batchOpening);
+  const levelBefore=save.level.lv,beforeKeys=new Set(save.keys),packKey=save.pending?.pack??save.currentPack;
+  const person=collectPendingPack(batchOpening);
+  if(!batchOpening){
+    const people=[person,...revealQueue];
+    if(people.length>1){
+      __singlePackPerson=null;
+      const newKeys=[...new Set(people.map(personKey).filter(key=>!beforeKeys.has(key)))];
+      window.dispatchEvent(new CustomEvent('game:pack-opened',{detail:{packKey,openedPacks:1,cards:people,newKeys,levelBefore,levelAfter:save.level.lv,singleMultiPack:true}}));
+    }else{
+      __singlePackPerson=person;
+      window.dispatchEvent(new CustomEvent('game:single-ceremony',{detail:{active:true}}));
+    }
+  }
   const rect=pouch.getBoundingClientRect();
   stage.classList.add('opening');
   pack3d.flyStart=performance.now();wakePack();
   const best=Math.max(person.tier,...revealQueue.map(who=>who.tier));
-  window.setTimeout(()=>{
+  __singlePackTimer=window.setTimeout(()=>{
+    __singlePackTimer=0;__singlePackPerson=null;
     stage.classList.remove('opening');
     pack3d.flyStart=0;
     pending=null;
@@ -11302,7 +11282,6 @@ function finishPack(){
     try{setTear(0);}catch(e){console.warn('Pack reset interrupted',e);}
     try{
       if(batchOpening)showBatchCard(person);else renderPerson(person,'home',true);
-      if(multiOpen)window.dispatchEvent(new Event('multiopen:ready'));
     }catch(e){console.warn('Card presentation interrupted',e);recoverPackInput();}
   },motion.matches?45:470);
   try{burstFx(rect,best);sfx('burst',best);}catch(e){console.warn('Pack burst interrupted',e);}
@@ -11635,7 +11614,7 @@ byId('againButton').addEventListener('click',()=>advanceResult());
     if(e.detail&&performance.now()<blockClickUntil){e.preventDefault();e.stopImmediatePropagation();}
   },true);
 }
-byId('resultBack').addEventListener('click',()=>{sfx('nav');resultSource==='binder'?showBinder():prepareNext();});
+byId('resultBack').addEventListener('click',()=>{sfx('nav');if(resultSource==='batch'&&!batchOpening&&typeof window.__onBatchPreviewBack==='function'){window.__onBatchPreviewBack();return;}resultSource==='binder'?showBinder():prepareNext();});
 byId('homeButton').addEventListener('click',()=>{if(opening||chestBusy||screen==='home')return;sfx('nav');prepareNext();});
 byId('binderButton').addEventListener('click',()=>{
   if(opening||chestBusy||screen==='binder')return;
@@ -11715,7 +11694,7 @@ dialog.addEventListener('click',event=>{
 dialog.addEventListener('click',event=>{const tag=event.target.closest('#dialogBody [data-ability]');if(tag){const fromList=!!event.target.closest('.all-tags');abilityDetails(Number(tag.dataset.ability),fromList?allTags:null);}});
 // A detail opened from the full talent list steps back to the list instead of closing.
 dialog.addEventListener('cancel',event=>{if(dialogBack){event.preventDefault();const back=dialogBack;dialogBack=null;back();}});
-dialog.addEventListener('close',()=>{if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});});
+dialog.addEventListener('close',()=>{if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});setTimeout(playCharge,350);});
 
 if(!initPack3d())showPackFallback();
 document.addEventListener('archivefontsready',()=>{paintPackTextures();wakePack();fitTitle();fitDock();fitCardText();});
@@ -11731,19 +11710,21 @@ setTear(progress);updateSound();counters();
 /* ---------- next / next card button ---------- */
 function updateAgain(source){
   const label=byId('againLabel'),dots=byId('againDots');
-  byId('resultBack').style.visibility=source==='home'||source==='batch'?'hidden':''; // cards from a pack move on with the button below or a swipe
-  const multiCard=(source==='home'||source==='batch')&&revealTotal>1;
+  byId('resultBack').style.visibility=source==='home'?'hidden':''; // cards from a pack move on with the button below or a swipe
+  const multiCard=source==='home'&&revealTotal>1;
   byId('againButton').classList.toggle('pack-progress',multiCard);
   const progress=byId('resultProgress');
   progress.hidden=!multiCard;
   if(multiCard){
     const shown=revealTotal-revealQueue.length;
     progress.textContent=`${shown} / ${revealTotal}`;
-    label.textContent=revealQueue.length?'下一张':multiOpen?'查看连开结果':source==='batch'?'返回开包':'下一包';
-    dots.innerHTML=Array.from({length:revealTotal},(_,i)=>`<i class="${i<shown?'on':''}"></i>`).join('');
+    label.textContent=revealQueue.length?'下一张':'下一包';
+    dots.innerHTML=revealTotal<=12?Array.from({length:revealTotal},(_,i)=>`<i class="${i<shown?'on':''}"></i>`).join(''):'';
+    window.dispatchEvent(new CustomEvent('game:reveal-state',{detail:{source,shown,remaining:revealQueue.length,total:revealTotal}}));
     return;
   }
-  label.textContent=multiOpen?'查看连开结果':source==='batch'?'返回开包':'下一包';dots.innerHTML='';
+  label.textContent='下一包';dots.innerHTML='';
+  window.dispatchEvent(new CustomEvent('game:reveal-state',{detail:{source,shown:1,remaining:0,total:1}}));
 }
 
 /* ---------- entries ---------- */
@@ -12534,7 +12515,7 @@ function oddsPct(weights,i){
 let levelFrom=null,levelSoon=null,levelDialogFrom=null,levelDialogTo=null;
 const levelDialog=byId('levelDialog');
 function levelUpDialog(){
-  if(screen!=='home'||opening||grip){blockForLevel(false);return;} // shown the next time the player is home
+  if(dialog.open||screen!=='home'||opening||grip){blockForLevel(false);return;} // shown the next time the player is home
   const open=!levelDialog.hidden&&levelDialogFrom!==null,from=open?levelDialogFrom:levelFrom,to=levelShown.lv;levelFrom=null;
   if(from===null||to<=from){if(!open)blockForLevel(false);return;}
   if(open&&to===levelDialogTo)return; // already showing this
@@ -12959,6 +12940,7 @@ Object.assign(I18N.en.words,{'关于':'About','隐私政策':'Privacy policy','�
 document.addEventListener('langchange',paintLangButton);
 document.addEventListener('langchange',paintAboutButton);
 function showAbout(){
+  if(window.__onShowAbout?.())return;
   openDialog('关于',`<nav class="about-links">
     <a class="about-nav" href="/privacy" target="_blank" rel="noopener"><span class="about-nav-icon">${icon('shield')}</span><span>隐私政策</span><span class="about-chevron" aria-hidden="true">›</span></a>
     <a class="about-nav" href="/contact" target="_blank" rel="noopener"><span class="about-nav-icon">${icon('mail')}</span><span>联系</span><span class="about-chevron" aria-hidden="true">›</span></a>
@@ -13545,9 +13527,8 @@ function __modSkipMarket(){
 }
 window.__bcards = {
   version: 'mod-v2',
-  startMultiOpen, finishMultiOpen, prepareNext, openDialog, loadCollectedPerson, portrait, nameOf,
+  prepareNext, openDialog, loadCollectedPerson, portrait, nameOf,
   getScreen:()=>screen,
-  returnFromMultiOpen:()=>{resultSource='batch';prepareNext();},
   get save(){ return save; },
   storeSave, PACK_KINDS, CHIANG_ID, STORE,
   snapshot, identityOf, loadPerson, drawPerson, personKey, collectCard,
@@ -13594,6 +13575,285 @@ window.__bcards = {
     location.reload();
   },
   resetSave: function(){ localStorage.removeItem(STORE); location.reload(); }
+};
+
+function selectPackNow(key){
+  if(!key||!save.packs[key]||opening||swapping)return false;
+  if(save.currentPack===key)return true;
+  if(pending){parkPending();}
+  save.currentPack=key;
+  pending=null;
+  storeSave();
+  pack3d.packKey=key;
+  try{paintPackTextures();wakePack();}catch{}
+  renderTray();
+  renderPile();
+  counters();
+  return true;
+}
+let __batchTimer=0;
+function skipRevealNow(){
+  const singleCard=(__singlePackTimer&&__singlePackPerson&&revealTotal<=1&&!__batchTimer)?__singlePackPerson:null;
+  if(__batchTimer||__singlePackTimer){
+    if(__batchTimer){clearTimeout(__batchTimer);__batchTimer=0;}
+    if(__singlePackTimer){clearTimeout(__singlePackTimer);__singlePackTimer=0;}
+    __singlePackPerson=null;
+    stage.classList.remove('opening');
+    pack3d.flyStart=0;
+    pending=null;
+    opening=false;
+    pouch.removeAttribute('aria-busy');
+    try{setTear(0);}catch{}
+  }
+  if(opening||batchOpening)return false;
+  if(singleCard){
+    endCeremony();
+    renderPerson(singleCard,'home',false);
+    window.dispatchEvent(new CustomEvent('game:single-ceremony',{detail:{active:false}}));
+    return true;
+  }
+  if(screen==='result'&&resultSource==='home'&&revealTotal<=1&&!revealQueue.length&&viewed){
+    endCeremony();
+    renderPerson(viewed,'home',false);
+    window.dispatchEvent(new CustomEvent('game:single-ceremony',{detail:{active:false}}));
+    return true;
+  }
+  endCeremony();
+  revealQueue=[];
+  revealTotal=1;
+  renderCardStack(0);
+  prepareNext(true);
+  return true;
+}
+function batchOpenPacks(packKey,count,options={}){
+  if(opening||batchOpening||swapping||grip||chestBusy||dialog.open||!levelDialog.hidden||screen!=='home'||!packKey)return null;
+  const kindCode=String(packKey).split(':')[0];
+  if(kindCode==='past'||kindCode==='namesake')return null;
+  const avail=save.packs[packKey]??0;
+  const times=Math.min(Math.max(0,Math.floor(Number(count)||0)),avail);
+  if(times<1)return null;
+  const animate=options.animate!==false;
+  opening=true;
+  let deferredOpening=false;
+  try{
+    if(save.currentPack!==packKey){
+      if(pending)parkPending();
+      save.currentPack=packKey;
+      pending=null;
+    }
+    const levelBefore=save.level.lv;
+    const beforeKeys=new Set(save.keys);
+    const allCards=[];
+    const newKeySet=new Set();
+    for(let i=0;i<times;i++){
+      let person,firstQueue,rest;
+      if(i===0){
+        if(!pending){
+          const parked=save.parked?.[packKey];
+          if(parked){
+            delete save.parked[packKey];
+            save.pending=parked;
+            pending=savedPending();
+          }
+        }
+        if(pending&&(save.pending?.pack??'base:1')===packKey){
+          person=pending;
+          firstQueue=save.pending?.queue??save.drama.queue;
+          rest=save.pending?.rest;
+        }
+      }
+      if(!person){
+        const next=drawFromPack(packKey);
+        person=next.person;
+        firstQueue=next.queue;
+        rest=drawPackRest(person,next.queue,packKey);
+      }
+      const total=packCards(packKey);
+      const pityProgress=packPityProgress();
+      const restCards=[];
+      const collect=(who,queue)=>{
+        const k=personKey(who);
+        if(!beforeKeys.has(k)&&!save.keys.includes(k))newKeySet.add(k);
+        collectCard(who,queue);
+        advancePackPity(pityProgress,who.tier);
+      };
+      save.draws++;
+      trophyDay();
+      collect(person,firstQueue);
+      if(rest){
+        for(const card of rest){
+          const who=applyWish(loadPerson(card.key),card.wishId);
+          collect(who,card.queue);
+          restCards.push(who);
+        }
+      }else{
+        for(let n=1;n<total;n++){
+          const next=drawFromPack(packKey,save.drama,pityProgress.lv);
+          const who=availableWish(next.person,new Set(save.wishHistory));
+          collect(who,next.queue);
+          restCards.push(who);
+        }
+      }
+      if(save.packs[packKey]){
+        save.packs[packKey]--;
+        if(!save.packs[packKey]){
+          delete save.packs[packKey];
+          save.currentPack=ownedPacks()[0]??'base:1';
+        }
+      }
+      save.pending=null;
+      pending=null;
+      const people=[person,...restCards];
+      trophyOnPack(packKey,people);
+      pityAfterPack(people);
+      addCharge(people.map(p=>p.tier));
+      allCards.push(...people);
+    }
+    storeSave();
+    counters();
+    const res={
+      packKey,
+      openedPacks:times,
+      cards:allCards,
+      newKeys:[...newKeySet],
+      levelBefore,
+      levelAfter:save.level.lv,
+    };
+    if(animate&&allCards.length){
+      deferredOpening=true;
+      pouch.setAttribute('aria-busy','true');
+      revealQueue=allCards.slice(1);
+      revealTotal=allCards.length;
+      const rect=pouch.getBoundingClientRect();
+      const best=Math.max(...allCards.map(p=>p.tier));
+      stage.classList.add('opening');
+      pack3d.flyStart=performance.now();wakePack();
+      try{burstFx(rect,best);sfx('burst',best);}catch(e){console.warn('Batch burst interrupted',e);}
+      __batchTimer=window.setTimeout(()=>{
+        __batchTimer=0;
+        stage.classList.remove('opening');
+        pack3d.flyStart=0;
+        pending=null;
+        opening=false;
+        pouch.removeAttribute('aria-busy');
+        try{setTear(0);}catch{}
+        try{renderPerson(allCards[0],'home',true);}catch(e){console.warn('Batch card presentation interrupted',e);recoverPackInput();}
+      },motion.matches?45:470);
+    }else{
+      syncCurrentPack();
+      checkTrophies();
+      if(trophyReady){dockToQueue();updateMarketDot();}
+      setTimeout(playCharge,250);
+    }
+    return res;
+  }finally{
+    if(!deferredOpening)opening=false;
+  }
+}
+function getMarketClaimableCount(){const m=marketState();let n=baseLeft(m)?0:BASE_GIFT_N;n+=m.offers.filter((_,i)=>!m.claimed.includes(i)).length;for(let need=goldNeed(m);save.level.lv>=need;need+=10)n++;return n;}
+function claimAllMarketNow(){const before=Object.values(save.packs).reduce((a,b)=>a+b,0),got=__modClaimAllMarket();renderTray();renderPile();counters();updateMarketDot();return {claims:got.length,packsAdded:Object.values(save.packs).reduce((a,b)=>a+b,0)-before};}
+function openAllChestsInstantNow(){
+  if(chestBusy||opening||swapping)return null;
+  const count=chestShown();
+  if(count<1)return null;
+  const gained={};
+  for(let i=0;i<count;i++){
+    const key=chestPack();
+    save.chests--;
+    save.packs[key]=(save.packs[key]??0)+1;
+    gained[key]=(gained[key]??0)+1;
+  }
+  storeSave();
+  sfx('claim');
+  renderChest();
+  if(pack3d.packKey!==save.currentPack||!save.packs[save.currentPack])syncCurrentPack();
+  else{renderTray();renderPile();}
+  counters();
+  return {opened:count,packs:gained};
+}
+window.GameAPI = {
+  STORE,
+  LANG_KEY,
+  I18N,
+  LANGS,
+  getLang: () => LANG,
+  addTranslations: locales => {
+    for(const [code,words] of Object.entries(locales)){
+      I18N[code]??={words:{},pats:{}};
+      Object.assign(I18N[code].words,words);
+    }
+  },
+  getSave: () => save,
+  replaceSave: (next) => { save = next; resetTrophyAgg(); tierOfKey.clear(); pending = savedPending(); storeSave(); counters(); syncCurrentPack(); },
+  storeSave,
+  reloadSave: () => { save = load(); resetTrophyAgg(); tierOfKey.clear(); pending = savedPending(); counters(); syncCurrentPack(); return save; },
+  loadPerson,
+  loadCollectedPerson,
+  drawPerson,
+  personKey,
+  PACK_KINDS,
+  RARITIES,
+  SPECIAL_PEOPLE,
+  HISTORICAL_PROFILES,
+  historicalById,
+  levelWeights,
+  ownedPacks,
+  packKind,
+  packCards,
+  shownCount,
+  selectPack: selectPackNow,
+  getMarketClaimableCount,
+  claimAllMarket: claimAllMarketNow,
+  getChestCount: () => chestShown(),
+  openAllChestsInstant: openAllChestsInstantNow,
+  batchOpenPacks,
+  skipReveal: skipRevealNow,
+  getRevealRemaining: () => revealQueue.length,
+  syncCurrentPack,
+  renderTray,
+  renderPile,
+  renderBinder,
+  resetBinderFilters:()=>{binderFilter=false;binderTier=null;binderSortSelect.value='0';refreshBinder();},
+  showBinder,
+  openDialog,
+  closeDialog: () => { if (dialog.open) dialog.close(); },
+  renderPerson,
+  portrait,
+  nameOf,
+  safe,
+  serial,
+  cardGrade,
+  badge,
+  icon,
+  sfx,
+  giftSeal,
+  counters,
+  setLang,
+  tr,
+  getScreen: () => screen,
+  show,
+  renderTrophies,
+  isOpening: () => opening,
+  exportCollectedCards: () => save.keys.map((key) => {
+    const p = loadCollectedPerson(key);
+    return {
+      key,
+      id: p.id,
+      ageMonths: p.age,
+      name: p.name,
+      nation: p.nation,
+      place: p.place,
+      era: p.era,
+      birth: p.birth,
+      year: p.year,
+      role: p.role,
+      tier: RARITIES[p.tier]?.key ?? String(p.tier),
+      tierIndex: p.tier,
+      score: p.score,
+      favorite: save.favorites.includes(key),
+      wish: p.wish ?? '',
+    };
+  }),
 };
 
 /* ===== end MOD v2 hook ===== */
