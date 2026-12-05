@@ -5,7 +5,7 @@
   const percent = document.getElementById('game-loading-percent');
   const message = document.getElementById('game-loading-message');
   const resources = JSON.parse(document.getElementById('game-resources').textContent);
-  const cacheName = 'otter-games-20261205-local7';
+  const cacheName = 'otter-games-20261205-local8';
   const versionKey = 'otter-games-last-ready-version';
   let lastVersion = null;
   try { lastVersion = localStorage.getItem(versionKey); } catch {}
@@ -131,7 +131,7 @@
   setTimeout(() => {
     const fonts = document.createElement('link');
     fonts.rel = 'stylesheet';
-    fonts.href = '/games/assets/fonts.css?v=20261205-local7';
+    fonts.href = '/games/assets/fonts.css?v=20261205-local8';
     fonts.onload = () => Promise.all([
       document.fonts.load('400 16px Archive', '人类档案馆'),
       document.fonts.load('750 16px Archive', '1000亿分之一')

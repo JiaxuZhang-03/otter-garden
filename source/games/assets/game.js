@@ -8511,7 +8511,7 @@ function langReady(code){return code==='zh'||!!I18N[code]?.ready;}
 async function loadLanguage(code){
   async function loadPack(locale){
     if(langReady(locale))return;
-    const {default:install}=await import(location.origin+'/games/assets/languages/'+locale+'.js?v=20261205-local7');
+    const {default:install}=await import(location.origin+'/games/assets/languages/'+locale+'.js?v=20261205-local8');
     const patches=I18N[locale];
     install(I18N,i18nWishes,WISH_CALLS);
     Object.assign(I18N[locale].words,patches.words);
@@ -12000,7 +12000,7 @@ function renderMarket(state=marketState()){
   free.innerHTML=`<div class="offer free famous-offer${gold?' locked':''}"><div class="offer-pack"><canvas data-mini="${MARKET_FREE}" aria-hidden="true"></canvas></div><div class="free-side"><div class="offer-name">${packKind(MARKET_FREE).name}</div><p class="market-timer free-timer" id="freeTimer">${goldNeed(state)}级可免费领取</p><button type="button" class="claim" data-free ${gold?'disabled':''}>${FREE_CLAIM_LABEL}</button></div></div>`;
   mountMiniPack(free.querySelector('canvas'),MARKET_FREE,.4,-.05);
   const greatsLocked=chinaGreatsTaken(state);
-  free.insertAdjacentHTML('beforeend',`<div class="offer free famous-offer${greatsLocked?' locked':''}" style="margin-top:12px"><div class="offer-pack"><canvas data-mini="${CHINA_GREATS_PACK}" aria-hidden="true"></canvas></div><div class="free-side"><div class="offer-name">中国近现代伟人包</div><p class="market-timer free-timer" id="chinaGreatsTimer">${chinaGreatsNeed(state)}级可免费领取</p><p class="market-timer">每100级1包 · 100人等概率 · 每包1张</p><button type="button" class="claim" data-china-greats ${greatsLocked?'disabled':''}>${FREE_CLAIM_LABEL}</button><button type="button" class="claim" data-greats-roster>查看100人名单</button></div></div>`);
+  free.insertAdjacentHTML('beforeend',`<div class="offer free famous-offer${greatsLocked?' locked':''}" style="margin-top:12px"><div class="offer-pack"><canvas data-mini="${CHINA_GREATS_PACK}" aria-hidden="true"></canvas></div><div class="free-side"><div class="offer-name">中国近现代伟人包</div><p class="market-timer free-timer" id="chinaGreatsTimer">${chinaGreatsNeed(state)}级可免费领取</p><p class="market-timer">每100级1包 · 100人等概率 · 每包1张</p><button type="button" class="claim" data-china-greats ${greatsLocked?'disabled':''}>${FREE_CLAIM_LABEL}</button></div></div>`);
   mountMiniPack(free.querySelector(`[data-mini="${CHINA_GREATS_PACK}"]`),CHINA_GREATS_PACK,.4,-.05);
   renderBaseOffer();
   grid.dataset.slot=state.slot;
@@ -12050,10 +12050,6 @@ function claimChinaGreatsPack(button,state){
   },520);
   updateMarketDot();
 }
-function showChinaGreatsRoster(){
-  const rows=[...CHINA_GREATS_IDS].map(id=>historicalById.get(id));
-  openDialog('中国近现代伟人包 · 100人','<p>每100级可领取1包，每包随机1张，100位人物等概率。已达到的等级可补领；同一等级只领取一次。</p><p>收录中国近现代及华人代表人物。评分和天赋均为游戏设定，不是功过评价。</p><ol>'+rows.map(row=>'<li>'+safe(row[1])+' · '+safe(row[3])+'</li>').join('')+'</ol>');
-}
 function showMarket(){
   if(opening||chestBusy||screen==='market')return;
   sfx('nav');renderMarket();show('market');
@@ -12068,10 +12064,9 @@ byId('marketClaimAll').addEventListener('click',()=>{
   byId('marketClaimStatus').textContent=`已领取 ${count} 包，已放入背包。`;
 });
 byId('marketView').addEventListener('click',event=>{
-  const button=event.target.closest('[data-claim],[data-free],[data-base],[data-china-greats],[data-greats-roster]');
+  const button=event.target.closest('[data-claim],[data-free],[data-base],[data-china-greats]');
   if(!button||button.disabled)return;
   const state=marketState();
-  if('greatsRoster' in button.dataset){showChinaGreatsRoster();return;}
   if('chinaGreats' in button.dataset){claimChinaGreatsPack(button,state);return;}
   if('free' in button.dataset){claimGoldPack(button,state);return;}
   if('base' in button.dataset){
