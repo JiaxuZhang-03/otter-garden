@@ -149,3 +149,13 @@ tools/verify-build.js          构建验证
 奖励记录使用存档内 `market.chinaClaimLevel`；旧存档按已有等级补领，一键领取包含全部已解锁百级奖励，货架刷新、重开和存档导入保留领取记录。每十级黄金名人包继续独立发放。修复 GameAPI 重载存档时引用旧版奖杯／图鉴缓存函数的问题。
 启动器在版本变更时显示“正在加载更新资源包”，下载、读取与初始化仍使用真实进度；成功后才记录已加载版本，失败重试继续显示更新提示。首次访问与同版缓存读取保留原提示。连开结果缩略图补回与原卡面相同的像素缩放规则，不改变原 84×44 像素绘制或动画。
 定向验证：`node tools/test-game-leaders.js`、`node tools/test-game-market.js`、`node tools/test-game-gifts.js`、`node tools/test-game-loading.js`；原缓存、等级及连开检查继续适用。
+
+## 四季合合 · 2026-12-07
+
+`/4season/` 是独立游戏入口，Games For Work 菜单同时保留百亿卡牌。页面嵌入这台 Mac 提供的 HTTPS 游戏服务，注册、登录、100 级新账号及每账号存档由本机服务器处理；右上角小扳手打开修改器。原版客户端、WASM 与素材由游戏服务提供，不打包进 GitHub Pages。
+
+连接地址保存在 `source/4season/server.json`。当前为 Cloudflare Quick Tunnel，电脑需要开机联网；隧道重启会改变地址，须重新发布这个 JSON。连接失败会显示重试提示。会话通过游戏自身的授权请求传递，嵌入页面不依赖第三方 Cookie。博客不接收密码或游戏存档。
+
+活动固定为 1.6.2 / 包 232 / 资源目录 2026.11.30_15.14.03 的配置快照。原定时间和进度条件仍生效；官方活动进度、社团、排名与支付未完整复刻。
+
+本机后端位于 `/Users/littleotter/Desktop/SeasonFour/local-dev`，运行与存档说明见其中 `GARDEN.txt`。

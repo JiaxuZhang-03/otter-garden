@@ -40,6 +40,13 @@ top_bars:
   - title: Games For Work
     icon: fas fa-gamepad
     url: /games/
+    children:
+      - title: 百亿卡牌
+        icon: fas fa-layer-group
+        url: /games/
+      - title: 四季合合
+        icon: fas fa-leaf
+        url: /4season/
   - title: 关于
     icon: far fa-user
     url: /about/

@@ -7,6 +7,10 @@ const publicDir = path.join(__dirname, '..', 'public');
 const requiredFiles = [
   'index.html',
   'games/index.html',
+  '4season/index.html',
+  '4season/portal.js',
+  '4season/portal.css',
+  '4season/server.json',
   'games/100b/index.html',
   'about/index.html',
   'archives/index.html',

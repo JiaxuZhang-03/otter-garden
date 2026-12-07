@@ -1,0 +1,8 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: #eef3f2; color: #294b40; font: 15px/1.6 -apple-system, BlinkMacSystemFont, sans-serif; }
+[hidden] { display: none !important; }
+iframe { border: 0; width: 100%; height: 100dvh; display: block; }
+#connection { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px; text-align: center; }
+h1 { font-size: 36px; letter-spacing: 3px; margin: 20px 0 8px; }
+a { color: #527d6d; text-decoration: none; }
+button { background: #376d5e; border: 0; border-radius: 12px; padding: 12px 24px; color: white; font: inherit; cursor: pointer; }
