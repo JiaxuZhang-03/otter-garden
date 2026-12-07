@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1460" viewBox="0 0 800 1460" role="img" aria-labelledby="title desc">
+  <title id="title">盘口回放总流程</title>
+  <desc id="desc">每日收盘后读取已统一口径的沪深 Order 与 Trade Parquet。Polars 按交易日、证券组织数据并依据业务序列生成有序事件流。Rust 初始化盘口，逐条处理新增、撤单和成交，更新订单与价位状态，循环至当日事件耗尽。最后由 Polars 整理订单流与盘口状态记录并落盘。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#65768b"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #243447; text-anchor: middle; }
+      .title { font-size: 30px; font-weight: 700; }
+      .heading { font-size: 23px; font-weight: 600; }
+      .body { font-size: 21px; }
+      .note { font-size: 19px; fill: #576b81; }
+      .label { font-size: 20px; font-weight: 600; fill: #49627d; }
+      .link { fill: none; stroke: #65768b; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
+      .polars { fill: #edf5ff; stroke: #7aa5d2; stroke-width: 1.6; }
+      .rust { fill: #fff4ea; stroke: #cc9b71; stroke-width: 1.6; }
+    </style>
+  </defs>
+
+  <rect width="800" height="1460" rx="20" fill="#fff"/>
+  <text class="title" x="400" y="48">盘口回放总流程</text>
+  <text class="note" x="400" y="80">每日收盘后 · 按交易日与证券回放</text>
+
+  <rect x="82" y="112" width="292" height="88" rx="12" class="polars"/>
+  <text class="heading" x="228" y="149">沪深 Order 缓存</text>
+  <text class="note" x="228" y="179">Parquet · 已统一口径</text>
+  <rect x="426" y="112" width="292" height="88" rx="12" class="polars"/>
+  <text class="heading" x="572" y="149">沪深 Trade 缓存</text>
+  <text class="note" x="572" y="179">Parquet · 已统一口径</text>
+
+  <path class="link" d="M228 200 V224 H400 V246"/>
+  <path d="M572 200 V224 H400" fill="none" stroke="#65768b" stroke-width="2.4" stroke-linejoin="round"/>
+  <rect x="152" y="248" width="496" height="110" rx="12" class="polars"/>
+  <text class="heading" x="400" y="283">Polars 读取与事件调度</text>
+  <text class="body" x="400" y="315">按交易日、证券组织数据</text>
+  <text class="body" x="400" y="343">依据业务序列合并 Order / Trade</text>
+
+  <path class="link" d="M400 358 V393"/>
+  <rect x="220" y="395" width="360" height="62" rx="12" fill="#f3f6fa" stroke="#a5b3c3" stroke-width="1.6"/>
+  <text class="heading" x="400" y="434">有序事件流 e₁, e₂, …, eₙ</text>
+
+  <rect x="38" y="494" width="724" height="752" rx="18" fill="#fffaf5" stroke="#e4c4a8" stroke-width="1.6"/>
+  <text class="label" x="400" y="531">Rust 插入式模块 · 盘口状态机</text>
+  <path class="link" d="M400 457 V491"/>
+  <path class="link" d="M400 541 V552"/>
+  <rect x="220" y="554" width="360" height="66" rx="12" class="rust"/>
+  <text class="heading" x="400" y="595">初始化当前证券盘口 B₀</text>
+
+  <path class="link" d="M400 620 V653"/>
+  <rect x="220" y="655" width="360" height="68" rx="12" class="rust"/>
+  <text class="heading" x="400" y="697">取下一条事件 eₖ</text>
+
+  <path class="link" d="M400 723 V798"/>
+  <path class="link" d="M400 755 H184 V798"/>
+  <path class="link" d="M400 755 H616 V798"/>
+  <text class="note" x="466" y="746">按事件类型</text>
+
+  <rect x="86" y="800" width="196" height="110" rx="12" class="rust"/>
+  <text class="heading" x="184" y="835">新增 Add</text>
+  <text class="body" x="184" y="868">登记订单</text>
+  <text class="note" x="184" y="895">写入原始委托量</text>
+  <rect x="302" y="800" width="196" height="110" rx="12" class="rust"/>
+  <text class="heading" x="400" y="835">撤单 Cancel</text>
+  <text class="body" x="400" y="868">定位订单</text>
+  <text class="note" x="400" y="895">扣减本次撤单量</text>
+  <rect x="518" y="800" width="196" height="110" rx="12" class="rust"/>
+  <text class="heading" x="616" y="835">成交 Trade</text>
+  <text class="body" x="616" y="868">定位关联订单</text>
+  <text class="note" x="616" y="895">扣减各单成交量</text>
+
+  <path d="M184 910 V936 H616 V910" fill="none" stroke="#65768b" stroke-width="2.4" stroke-linejoin="round"/>
+  <path class="link" d="M400 910 V958"/>
+  <rect x="176" y="960" width="448" height="116" rx="12" class="rust"/>
+  <text class="heading" x="400" y="995">更新盘口状态 Bₖ = Φ(Bₖ₋₁, eₖ)</text>
+  <text class="body" x="400" y="1027">移除剩余量归零的订单</text>
+  <text class="body" x="400" y="1056">更新各价位挂单量，记录事件与状态</text>
+
+  <path class="link" d="M400 1076 V1101"/>
+  <path d="M400 1103 L532 1160 L400 1217 L268 1160 Z" fill="#fff" stroke="#cc9b71" stroke-width="1.6"/>
+  <text class="heading" x="400" y="1168">仍有事件？</text>
+  <path class="link" d="M268 1160 H62 V689 H218"/>
+  <text class="label" x="231" y="1146">是</text>
+  <text class="note" x="125" y="661">保留当前盘口</text>
+  <path class="link" d="M400 1217 V1290"/>
+  <text class="label" x="425" y="1260">否</text>
+
+  <rect x="152" y="1292" width="496" height="108" rx="12" class="polars"/>
+  <text class="heading" x="400" y="1328">Polars 整理并保存回放结果</text>
+  <text class="body" x="400" y="1359">订单流 + 盘口状态记录</text>
+  <text class="note" x="400" y="1386">按交易日、证券写入 Parquet</text>
+  <text class="note" x="400" y="1434">当日事件全部处理完毕，完成盘口回放</text>
+</svg>
